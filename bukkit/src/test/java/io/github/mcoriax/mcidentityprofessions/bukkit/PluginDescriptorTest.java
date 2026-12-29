@@ -1,0 +1,29 @@
+package io.github.mcoriax.mcidentityprofessions.bukkit;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+/**
+ * Proves the {@code plugin.yml} and the settings of the distributed jar fit the plugin class.
+ */
+class PluginDescriptorTest {
+
+    private static YamlConfiguration resource(String name) {
+        return YamlConfiguration.loadConfiguration(new File("src/main/resources", name));
+    }
+
+    @Test
+    void descriptorNamesThePluginItsCommandAndItsRequiredPlugins() {
+        YamlConfiguration descriptor = resource("plugin.yml");
+
+        assertEquals(MCIdentityProfessionsPlugin.class.getName(), descriptor.getString("main"));
+        assertNotNull(descriptor.getConfigurationSection("commands.profession"));
+        assertEquals(List.of("MCLibs", "MCIdentity"), descriptor.getStringList("depend"));
+    }
+}
