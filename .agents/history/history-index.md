@@ -3,7 +3,7 @@ name: History Index
 description: Reverse-chronological index of change records.
 tags:
   - agents/history
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 
 # History Index
