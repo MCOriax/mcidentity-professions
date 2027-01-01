@@ -17,7 +17,7 @@ Depend on MCIdentityProfessions alone: `depend: [MCIdentityProfessions]` in `plu
 
 ```groovy
 dependencies {
-    compileOnly 'io.github.mcoriax:mcidentity-professions-bukkit:0.1.0'
+    compileOnly 'io.github.mcoriax:mcidentity-professions-bukkit:0.2.0'
 }
 ```
 

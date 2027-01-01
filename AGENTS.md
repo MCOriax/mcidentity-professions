@@ -9,7 +9,7 @@
 
 - Java 25, Gradle with the committed wrapper, `io.github.mcengine.build-logic`
 - MCIdentity 9.0.0 (`mcidentity-core-version`) and MCLibs, both hard dependencies, never shaded
-- Version 0.1.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
+- Version 0.2.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
 ## Documentation
 
