@@ -1,0 +1,26 @@
+import org.gradle.api.tasks.PathSensitivity
+
+// Pure Java. MCIdentity provides the storage helpers, the server provides Gson, and MCLibs the drivers and the shared code,
+// so nothing is shaded.
+dependencies {
+    // api, so an add-on of this plugin needs no dependency of its own on MCIdentity.
+    api project(':api')
+    api "io.github.mcoriax:mcidentity-api:${project.property('mcidentity-core-version')}"
+    api "io.github.mcoriax:mcidentity-common:${project.property('mcidentity-core-version')}"
+    compileOnly 'io.github.mcengine:mclibs-common:0.14.0'
+    compileOnly 'com.zaxxer:HikariCP:7.1.0'
+    compileOnly 'com.google.code.gson:gson:2.15.0'
+    compileOnly 'org.mongodb:mongodb-driver-sync:5.17.0'
+
+    testImplementation 'com.zaxxer:HikariCP:7.1.0'
+    testImplementation 'org.xerial:sqlite-jdbc:3.55.0.0'
+    testImplementation 'org.mockito:mockito-core:5.25.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.25.0'
+}
+
+test {
+    // ArchitectureBoundaryTest reads these sources, which are not on this module's
+    // classpath. Without the inputs Gradle would skip the test as up to date.
+    inputs.files(fileTree("${rootDir}/bukkit/src/main/java") { include '**/*.java' })
+        .withPropertyName('platformSources').withPathSensitivity(PathSensitivity.RELATIVE)
+}

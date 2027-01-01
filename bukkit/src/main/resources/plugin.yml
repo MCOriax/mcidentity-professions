@@ -1,0 +1,92 @@
+name: ${name}
+version: ${version}
+main: io.github.mcoriax.mcidentityprofessions.bukkit.MCIdentityProfessionsPlugin
+commands:
+  profession:
+    description: Wear a profession and view its level
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
+    usage: /profession help
+    # Any one of them is enough. The server hides the command from a player who has none.
+    permission: mcoriax.mcidentity.professions.command.use;mcoriax.mcidentity.professions.command.help;mcoriax.mcidentity.professions.command.check;mcoriax.mcidentity.professions.command.wear;mcoriax.mcidentity.professions.command.unwear;mcoriax.mcidentity.professions.command.version;mcoriax.mcidentity.professions.command.ask;mcoriax.mcidentity.professions.command.chat;mcoriax.mcidentity.professions.command.log
+api-version: '1.20'
+folia-supported: true
+depend:
+  - MCLibs
+  - MCIdentity
+softdepend:
+  - MCAgents
+  - MCMultiverse
+  - MCRealm
+author: MCOriax
+website: https://github.com/MCOriax/mcidentity-professions
+description: Professions for MCIdentity
+
+permissions:
+  mcoriax.mcidentity.professions.tool.*:
+    description: Every MCIdentityProfessions AI tool every player may use. MCAgents only offers a player the tools they are OP for or hold the node of.
+    default: true
+    children:
+      mcoriax.mcidentity.professions.tool.mcidentity_get_my_profession: true
+  mcoriax.mcidentity.professions.tool.mcidentity_get_my_profession:
+    description: Let the AI read the profession you wear.
+    default: true
+  mcoriax.mcidentity.professions.*:
+    description: Grants every profession command and every profession
+    default: op
+    children:
+      mcoriax.mcidentity.professions.tool.*: true
+      mcoriax.mcidentity.profession.*: true
+      mcoriax.mcidentity.professions.command.use: true
+      mcoriax.mcidentity.professions.command.help: true
+      mcoriax.mcidentity.professions.command.check: true
+      mcoriax.mcidentity.professions.command.wear: true
+      mcoriax.mcidentity.professions.command.unwear: true
+      mcoriax.mcidentity.professions.command.version: true
+      mcoriax.mcidentity.professions.command.ask: true
+      mcoriax.mcidentity.professions.command.chat: true
+      mcoriax.mcidentity.professions.command.settings: true
+      mcoriax.mcidentity.professions.command.log: true
+
+  mcoriax.mcidentity.profession.*:
+    description: Wear every profession. Revoke it and grant mcoriax.mcidentity.profession.<code> to limit which professions a player may wear
+    default: true
+
+  mcoriax.mcidentity.professions.command.use:
+    description: Open the profession menu with /profession
+    default: true
+
+  mcoriax.mcidentity.professions.command.help:
+    description: Show the /profession help listing
+    default: true
+
+  mcoriax.mcidentity.professions.command.check:
+    description: Show the worn profession and its level
+    default: true
+
+  mcoriax.mcidentity.professions.command.wear:
+    description: Wear a profession with /profession wear
+    default: true
+
+  mcoriax.mcidentity.professions.command.unwear:
+    description: Take off the worn profession with /profession unwear
+    default: true
+
+  mcoriax.mcidentity.professions.command.version:
+    description: Check for a newer version with /profession version check
+    default: op
+
+  mcoriax.mcidentity.professions.command.ask:
+    description: Ask the AI about professions with /profession ask. Needs MCAgentsChat.
+    default: true
+
+  mcoriax.mcidentity.professions.command.chat:
+    description: Talk to the AI about professions with /profession chat. Needs MCAgentsChat.
+    default: true
+
+  mcoriax.mcidentity.professions.command.settings:
+    description: Let the AI read and change the settings of MCIdentityProfessions for you.
+    default: op
+
+  mcoriax.mcidentity.professions.command.log:
+    description: Read the event log and the audit log of MCIdentityProfessions with /profession log, also through the AI.
+    default: op
