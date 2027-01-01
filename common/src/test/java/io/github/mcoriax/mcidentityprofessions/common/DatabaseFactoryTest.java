@@ -1,0 +1,114 @@
+package io.github.mcoriax.mcidentityprofessions.common;
+
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.common.log.PluginLog;
+import io.github.mcoriax.mcidentityprofessions.api.db.IMCIdentityProfessionsDB;
+import io.github.mcoriax.mcidentityprofessions.common.db.MySQLDB;
+import io.github.mcoriax.mcidentityprofessions.common.db.PostgreSQLDB;
+import io.github.mcoriax.mcidentityprofessions.common.db.SQLiteDB;
+import io.github.mcoriax.mcidentityprofessions.common.central.ProfessionCentralServer;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+
+/**
+ * Tests for the {@code database.type} dispatch in {@link DatabaseFactory}, the
+ * one place in the codebase that names a concrete backend.
+ */
+class DatabaseFactoryTest {
+
+    @Test
+    @DisplayName("sqlite type builds the SQLite backend")
+    void sqliteType() {
+        IMCIdentityProfessionsDB db = DatabaseFactory.create("sqlite", Map.of("file", "test.db"));
+        assertInstanceOf(SQLiteDB.class, db);
+        db.shutdown();
+    }
+
+    @Test
+    @DisplayName("mysql type builds the MySQL backend")
+    void mysqlType() {
+        IMCIdentityProfessionsDB db = DatabaseFactory.create("MySQL",
+            Map.of("host", "localhost", "port", 3306, "database", "db", "username", "u", "password", "p"));
+        assertInstanceOf(MySQLDB.class, db);
+        db.shutdown();
+    }
+
+    @Test
+    @DisplayName("postgresql type and its alias build the PostgreSQL backend")
+    void postgresType() {
+        IMCIdentityProfessionsDB db = DatabaseFactory.create("postgresql", Map.of());
+        assertInstanceOf(PostgreSQLDB.class, db);
+        db.shutdown();
+
+        IMCIdentityProfessionsDB alias = DatabaseFactory.create("postgres", Map.of("port", "5433"));
+        assertInstanceOf(PostgreSQLDB.class, alias);
+        alias.shutdown();
+    }
+
+    @Test
+    @DisplayName("mongodb type builds the MongoDB backend")
+    void mongoType() {
+        IMCIdentityProfessionsDB db = DatabaseFactory.create("mongodb",
+            Map.of("uri", "mongodb://localhost:27017", "database", "db"));
+        assertInstanceOf(io.github.mcoriax.mcidentityprofessions.common.db.MongoDB.class, db);
+        db.shutdown();
+    }
+
+    @Test
+    @DisplayName("central type builds the central server client")
+    void centralType() {
+        IMCIdentityProfessionsDB db = DatabaseFactory.create("central",
+            Map.of("url", "https://server.com", "token", "t", "timeout_seconds", 5));
+        assertInstanceOf(ProfessionCentralServer.class, db);
+        db.shutdown();
+    }
+
+    @Test
+    @DisplayName("Unknown types are rejected")
+    void unknownType() {
+        assertThrows(IllegalArgumentException.class, () -> DatabaseFactory.create("oracle", Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> DatabaseFactory.create(null, Map.of()));
+    }
+
+    @Test
+    @DisplayName("Only the central server backend counts as remote storage")
+    void remoteClassification() {
+        IMCIdentityProfessionsDB local = DatabaseFactory.create("sqlite", Map.of("file", "test.db"));
+        IMCIdentityProfessionsDB remote = DatabaseFactory.create("central", Map.of("url", "https://server.com"));
+        try {
+            assertFalse(DatabaseFactory.isRemote(local));
+            assertTrue(DatabaseFactory.isRemote(remote));
+            // A local backend has nothing to wake, so the probe resolves true
+            // without any network call.
+            assertTrue(DatabaseFactory.ping(local).join());
+        } finally {
+            local.shutdown();
+            remote.shutdown();
+        }
+    }
+
+    @Test
+    @DisplayName("The provider is created over the named backend")
+    void providerCreateUsesTheBackend() {
+        MCIdentityProfessionsProvider provider = MCIdentityProfessionsProvider.create("sqlite", Map.of("file", "test.db"),
+            mock(ProfessionServer.class), Logger.getAnonymousLogger(),
+            new AgentAccess(new AgentsSettings(null, null), Optional::empty), PluginLog.to(entry -> { }));
+        try {
+            assertFalse(provider.isRemoteStorage());
+            assertTrue(provider.pingStorage().join());
+        } finally {
+            provider.shutdown();
+        }
+    }
+}

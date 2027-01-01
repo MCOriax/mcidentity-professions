@@ -1,0 +1,4 @@
+/**
+ * Concrete value carriers backing the MCIdentity API model interfaces.
+ */
+package io.github.mcoriax.mcidentityprofessions.common.model;
