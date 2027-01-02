@@ -9,5 +9,11 @@ public enum WearCause {
     /** An operator, a reward or an AI tool set it. */
     SET,
     /** It was found already worn when the player joined. */
-    JOINED
+    JOINED,
+
+    /** An identity key that holds it was put on or taken off. */
+    KEY,
+
+    /** The identity key dropped when the player died. */
+    DEATH
 }

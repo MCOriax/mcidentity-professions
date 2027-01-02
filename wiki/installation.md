@@ -1,6 +1,6 @@
 # Installation
 
-1. Put MCIdentityProfessions, MCIdentity 9.0.0 or newer and MCLibs into `plugins/`.
+1. Put MCIdentityProfessions, MCIdentity 10.0.0 or newer and MCLibs into `plugins/`.
 2. Restart the server.
 
 SQLite needs no setup. Other storage is chosen with the settings `database.*` and `central_server.*`, such as `/mclibs settings set MCIdentityProfessions database.type mysql`.

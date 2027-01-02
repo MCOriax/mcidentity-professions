@@ -21,17 +21,17 @@ class MCIdentityProfessionsProviderQueryTest extends ProviderTestSupport {
     @Test
     @DisplayName("loadActiveProfession reads storage, not RAM")
     void testLoadActiveProfession() {
-        when(mockDatabase.getActiveProfession(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of("miner")));
+        when(mockDatabase.getActiveProfession(keyId)).thenReturn(CompletableFuture.completedFuture(Optional.of("miner")));
 
         assertEquals(Optional.of("miner"), provider.loadActiveProfession(playerId).join());
-        verify(mockDatabase).getActiveProfession(playerId);
+        verify(mockDatabase).getActiveProfession(keyId);
     }
 
     @Test
     @DisplayName("getProgress normalizes the profession code")
     void testGetProgressNormalized() {
         ProfessionProgressRecord progress = new ProfessionProgressRecord(2, 5);
-        when(mockDatabase.getProgress(playerId, "miner")).thenReturn(CompletableFuture.completedFuture(Optional.of(progress)));
+        when(mockDatabase.getProgress(keyId, "miner")).thenReturn(CompletableFuture.completedFuture(Optional.of(progress)));
 
         assertSame(progress, provider.getProgress(playerId, "MINER").join().orElseThrow());
     }

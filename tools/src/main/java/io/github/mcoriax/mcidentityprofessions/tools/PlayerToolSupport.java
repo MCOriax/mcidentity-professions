@@ -20,7 +20,7 @@ final class PlayerToolSupport {
     /**
      * The answer given when the player's profession data is not loaded.
      */
-    static final String NO_IDENTITY = "Your profession data is not loaded yet.";
+    static final String NO_IDENTITY = "You are not wearing an identity key.";
 
     /**
      * The answer given when the profession data could not be read.

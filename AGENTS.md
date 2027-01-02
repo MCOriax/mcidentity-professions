@@ -3,13 +3,13 @@
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-`mcidentity-professions` builds MCIdentityProfessions, the profession add-on of MCIdentity for SpigotMC, PaperMC and Folia, shipped as one universal jar. A player wears one profession at a time and keeps level and EXP per profession.
+`mcidentity-professions` builds MCIdentityProfessions, the profession add-on of MCIdentity for SpigotMC, PaperMC and Folia, shipped as one universal jar. Professions, level and EXP belong to the identity key a player wears; without a key there is none.
 
 ## Tech Stack
 
 - Java 25, Gradle with the committed wrapper, `io.github.mcengine.build-logic`
-- MCIdentity 9.0.0 (`mcidentity-core-version`) and MCLibs, both hard dependencies, never shaded
-- Version 0.2.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
+- MCIdentity 10.0.0 (`mcidentity-core-version`) and MCLibs, both hard dependencies, never shaded
+- Version 0.5.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
 ## Documentation
 

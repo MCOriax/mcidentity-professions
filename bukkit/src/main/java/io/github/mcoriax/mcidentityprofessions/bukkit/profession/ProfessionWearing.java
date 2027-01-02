@@ -33,7 +33,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class ProfessionWearing {
 
-    private static final String NOT_LOADED = ChatColor.RED + "Your profession data is not loaded yet!";
+    private static final String NOT_LOADED = ChatColor.RED + "You are not wearing an identity key.";
 
     private ProfessionWearing() {
     }

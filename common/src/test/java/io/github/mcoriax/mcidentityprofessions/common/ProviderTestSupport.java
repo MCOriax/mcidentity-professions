@@ -29,6 +29,8 @@ abstract class ProviderTestSupport {
     protected final ProfessionServer server = mock(ProfessionServer.class);
     protected MCIdentityProfessionsProvider provider;
     protected UUID playerId;
+    /** The identity key the player wears. */
+    protected UUID keyId;
 
     @BeforeEach
     void setUpProvider() {
@@ -36,12 +38,19 @@ abstract class ProviderTestSupport {
         provider = new MCIdentityProfessionsProvider(mockDatabase, server, Logger.getAnonymousLogger(),
             new AgentAccess(new AgentsSettings(null, null), Optional::empty));
         playerId = UUID.randomUUID();
+        keyId = UUID.randomUUID();
+        wear(keyId);
+    }
+
+    /** Has the player wear this identity key, or none. */
+    protected void wear(UUID key) {
+        when(server.wornKey(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.ofNullable(key)));
     }
 
     /** Puts a player online the way a join does. */
     protected void loadSession(String code, ProfessionProgress progress) {
-        when(mockDatabase.getActiveProfession(playerId)).thenReturn(CompletableFuture.completedFuture(Optional.of(code)));
-        when(mockDatabase.getProgress(playerId, code)).thenReturn(CompletableFuture.completedFuture(Optional.of(progress)));
+        when(mockDatabase.getActiveProfession(keyId)).thenReturn(CompletableFuture.completedFuture(Optional.of(code)));
+        when(mockDatabase.getProgress(keyId, code)).thenReturn(CompletableFuture.completedFuture(Optional.of(progress)));
         when(mockDatabase.updateProgress(any(), any(), any())).thenReturn(CompletableFuture.completedFuture(null));
         provider.loadSession(playerId).join();
     }

@@ -168,7 +168,7 @@ public class ProfessionCommand implements CommandExecutor {
     private void handleCheck(Player player) {
         Optional<ProfessionSession> session = lifecycle.provider().getSession(player.getUniqueId());
         if (session.isEmpty()) {
-            player.sendMessage(ChatColor.RED + "Your profession data is not loaded yet!");
+            player.sendMessage(ChatColor.RED + "You are not wearing an identity key.");
             return;
         }
         RenderProfessionInfo.execute(lifecycle, player, session.get());

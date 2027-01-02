@@ -36,28 +36,38 @@ final class PlayerCharacters {
 
     CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode) {
         String code = ProfessionDefinition.normalize(professionCode);
-        return database.inOneTurn(playerUuid, db -> db.setActiveProfession(playerUuid, code)
-                .thenCompose(v -> progressOrStarting(db, playerUuid, code))
-                .thenAccept(progress -> sessions.update(playerUuid, session -> session.withProfession(code, progress))))
-            .thenRun(() -> server.professionChanged(playerUuid));
+        return server.wornKey(playerUuid).thenCompose(worn -> {
+            UUID key = worn.orElseThrow(() -> new IllegalStateException("The player wears no identity key"));
+            return database.inOneTurn(key, db -> db.setActiveProfession(key, code)
+                    .thenCompose(v -> progressOrStarting(db, key, code))
+                    .thenAccept(progress -> sessions.update(playerUuid, session -> session.keyUuid().equals(key)
+                        ? session.withProfession(code, progress) : session)))
+                .thenRun(() -> server.professionChanged(playerUuid));
+        });
+    }
+
+    CompletableFuture<Optional<String>> loadActiveProfession(UUID playerUuid) {
+        return server.wornKey(playerUuid).thenCompose(worn -> worn.isEmpty()
+            ? CompletableFuture.completedFuture(Optional.empty())
+            : database.getActiveProfession(worn.get()));
     }
 
     CompletableFuture<Optional<ProfessionProgress>> getProgress(UUID playerUuid, String professionCode) {
-        return database.getProgress(playerUuid, ProfessionDefinition.normalize(professionCode));
+        String code = ProfessionDefinition.normalize(professionCode);
+        return server.wornKey(playerUuid).thenCompose(worn -> worn.isEmpty()
+            ? CompletableFuture.completedFuture(Optional.empty())
+            : database.getProgress(worn.get(), code));
     }
 
-    /** Every change reaches RAM only after storage accepted it, in the same turn, so RAM never holds an older value. */
     CompletableFuture<Void> updateProgress(UUID playerUuid, String professionCode, ProfessionProgress progress) {
         String code = ProfessionDefinition.normalize(professionCode);
-        return database.inOneTurn(playerUuid, db -> db.updateProgress(playerUuid, code, progress)
-            .thenRun(() -> sessions.update(playerUuid, session -> session.professionCode().equals(code)
-                ? session.withProgress(progress) : session)));
+        return server.wornKey(playerUuid).thenCompose(worn -> {
+            UUID key = worn.orElseThrow(() -> new IllegalStateException("The player wears no identity key"));
+            return database.inOneTurn(key, db -> db.updateProgress(key, code, progress)
+                .thenRun(() -> sessions.update(playerUuid, session -> session.keyUuid().equals(key)
+                    && session.professionCode().equals(code) ? session.withProgress(progress) : session)));
+        });
     }
-
-
-
-
-
 
     CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
         String code = professionCode == null || BaseProfession.isBaseProfession(professionCode)
@@ -77,25 +87,28 @@ final class PlayerCharacters {
         return database.getWears(ProfessionDefinition.normalize(professionCode), limit);
     }
 
-    /**
-     * Puts a player online.
-     * @param playerUuid The player's UUID.
-     * @param liveValues Sets what the player has left of health, energy and food in a session where all are full.
-     */
-    CompletableFuture<ProfessionSession> loadSession(UUID playerUuid) {
-        return database.inOneTurn(playerUuid, db -> db.getActiveProfession(playerUuid).thenCompose(stored -> {
-            String code = ProfessionDefinition.normalize(stored.orElse(BaseProfession.CODE));
-            return progressOrStarting(db, playerUuid, code).thenApply(progress -> {
-                ProfessionSession session = new ProfessionSession(playerUuid, code, progress);
+    CompletableFuture<Optional<ProfessionSession>> loadSession(UUID playerUuid) {
+        return server.wornKey(playerUuid).thenCompose(worn -> {
+            if (worn.isEmpty()) {
+                sessions.remove(playerUuid);
+                return CompletableFuture.completedFuture(Optional.empty());
+            }
+            UUID key = worn.get();
+            return database.inOneTurn(key, db -> db.getActiveProfession(key).thenCompose(stored -> {
+                String code = ProfessionDefinition.normalize(stored.orElse(BaseProfession.CODE));
+                return progressOrStarting(db, key, code)
+                    .thenApply(progress -> new ProfessionSession(playerUuid, key, code, progress));
+            })).thenCompose(session -> server.wornKey(playerUuid).thenApply(now -> {
+                // Taken off while loading, so this key's profession must not stay with the player.
+                if (!now.equals(Optional.of(key))) {
+                    return Optional.empty();
+                }
                 sessions.put(session);
-                return session;
-            });
-        })).thenApply(session -> {
-            server.professionChanged(playerUuid);
-            return session;
+                server.professionChanged(playerUuid);
+                return Optional.of(session);
+            }));
         });
     }
-
 
     /** A profession the player never wore has no stored progress. */
     private static CompletableFuture<ProfessionProgress> progressOrStarting(IMCIdentityProfessionsDB db, UUID playerUuid,

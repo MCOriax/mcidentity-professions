@@ -7,9 +7,11 @@ Professions for [MCIdentity](https://github.com/MCOriax/mcidentity) on SpigotMC,
 - 73 EXP actions, profession effects, and a level on MCIdentity's action bar and name tag.
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB or the MCEngine central server.
 
+A profession and its level belong to the identity key a player wears, so they move with the key. A player without a key has no profession and earns no EXP.
+
 ## Install
 
-Put MCIdentityProfessions, [MCIdentity](https://github.com/MCOriax/mcidentity) 9.0.0 or newer and [MCLibs](https://github.com/MCEngine/mclibs) into `plugins/` and restart.
+Put MCIdentityProfessions, [MCIdentity](https://github.com/MCOriax/mcidentity) 10.0.0 or newer and [MCLibs](https://github.com/MCEngine/mclibs) into `plugins/` and restart.
 
 ## Build an add-on
 

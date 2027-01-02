@@ -48,8 +48,8 @@ class MCIdentityProfessionsProviderLiveSessionTest extends ProviderTestSupport {
     void testUpdateProfession() {
         loadSession("miner", new ProfessionProgressRecord(3, 40));
 
-        when(mockDatabase.setActiveProfession(playerId, "fighter")).thenReturn(CompletableFuture.completedFuture(null));
-        when(mockDatabase.getProgress(playerId, "fighter"))
+        when(mockDatabase.setActiveProfession(keyId, "fighter")).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockDatabase.getProgress(keyId, "fighter"))
             .thenReturn(CompletableFuture.completedFuture(Optional.of(new ProfessionProgressRecord(7, 2))));
         provider.setActiveProfession(playerId, "fighter").join();
 

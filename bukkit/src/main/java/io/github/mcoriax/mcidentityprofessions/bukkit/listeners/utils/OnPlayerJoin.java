@@ -23,13 +23,7 @@ public final class OnPlayerJoin {
     private OnPlayerJoin() {
     }
 
-    /**
-     * Handles the player join event. A first time player gets a stats row from
-     * the base profession's starting stats; every player then loads their
-     * session, wearing the base profession when none is stored.
-     * @param lifecycle The services of the running plugin.
-     * @param event The player join event.
-     */
+    /** Loads what the key the player joins with holds. A player without a key has no profession. */
     public static void execute(MCIdentityProfessionsLifecycle lifecycle, PlayerJoinEvent event) {
         Player player = event.getPlayer();
         MCIdentityProfessionsProvider provider = lifecycle.provider();
@@ -38,15 +32,22 @@ public final class OnPlayerJoin {
         // A load that ended after the last quit may have left an old session behind.
         provider.removeSession(playerUuid);
 
+        load(lifecycle, player, WearCause.JOINED);
+    }
+
+    /** Loads the profession of the worn key, if any, and starts counting the time it is worn. */
+    public static void load(MCIdentityProfessionsLifecycle lifecycle, Player player, WearCause cause) {
+        MCIdentityProfessionsProvider provider = lifecycle.provider();
+        UUID playerUuid = player.getUniqueId();
         provider.loadSession(playerUuid)
-            .thenAccept(session -> lifecycle.scheduler().runForEntity(player, () -> {
+            .thenAccept(loaded -> lifecycle.scheduler().runForEntity(player, () -> loaded.ifPresent(session -> {
                 String code = session.professionCode();
-                provider.recordWear(playerUuid, code, WearCause.JOINED);
+                provider.recordWear(playerUuid, code, cause);
                 lifecycle.wearClock().start(playerUuid);
                 player.sendMessage(BaseProfession.isBaseProfession(code)
                     ? ChatColor.GREEN + "You are playing as the base Player profession."
                     : ChatColor.GREEN + "You are wearing " + provider.getProfession(code).displayName() + ".");
-            }, () -> {
+            }), () -> {
                 // Left before the load ended. Someone who is back again has their own load.
                 if (Bukkit.getPlayer(playerUuid) == null) {
                     provider.removeSession(playerUuid);

@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentityprofessions.bukkit;
 
+import java.util.Optional;
 import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.OpenProfessionGui;
 import io.github.mcoriax.mcidentityprofessions.common.BaseProfession;
 import io.github.mcoriax.mcidentityprofessions.common.ProfessionServer;
@@ -66,6 +67,11 @@ final class BukkitProfessionServer implements ProfessionServer {
     @Override
     public CompletableFuture<Void> giveStatPoints(UUID playerUuid, int points) {
         return lifecycle.identity().changeStats(playerUuid, Map.of("stat_points", points)).thenApply(stats -> null);
+    }
+
+    @Override
+    public CompletableFuture<Optional<UUID>> wornKey(UUID playerUuid) {
+        return lifecycle.identity().getWornKey(playerUuid);
     }
 
     private void onPlayer(UUID playerUuid, Consumer<Player> work) {
