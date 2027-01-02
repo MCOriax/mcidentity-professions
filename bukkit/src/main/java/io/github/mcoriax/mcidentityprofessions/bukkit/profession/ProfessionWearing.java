@@ -4,6 +4,7 @@ import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
 import io.github.mcoriax.mcidentityprofessions.bukkit.MCIdentityProfessionsLifecycle;
 import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.OpenProfessionGui;
 import io.github.mcoriax.mcidentityprofessions.bukkit.event.MCProfessionEquipEvent;
+import io.github.mcoriax.mcidentityprofessions.bukkit.event.MCProfessionEvent;
 import io.github.mcoriax.mcidentityprofessions.bukkit.event.MCProfessionUnequipEvent;
 import io.github.mcoriax.mcidentityprofessions.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentityprofessions.common.BaseProfession;
@@ -11,9 +12,11 @@ import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvi
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 
 import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Changes the profession a player wears.
@@ -110,6 +113,57 @@ public final class ProfessionWearing {
     }
 
     /**
+     * Sets the profession an online player wears, for an operator or a reward. It skips the wearing permission and
+     * the swap cooldown, which limit what a player chooses for themselves. Call it from any thread.
+     * @param lifecycle The services of the running plugin.
+     * @param playerName The name of the online player.
+     * @param requestedCode The profession's code.
+     * @return The answer for whoever asked; a refusal starts with {@code Error:}.
+     */
+    public static CompletableFuture<String> set(MCIdentityProfessionsLifecycle lifecycle, String playerName,
+                                                String requestedCode) {
+        String code = requestedCode.trim().toLowerCase(Locale.ROOT);
+        Player player = Bukkit.getPlayerExact(playerName.trim());
+        if (player == null) {
+            return CompletableFuture.completedFuture("Error: Player " + playerName + " is not online.");
+        }
+        if (!lifecycle.provider().hasProfession(code)) {
+            return CompletableFuture.completedFuture("Error: Profession '" + code + "' does not exist.");
+        }
+        CompletableFuture<String> answer = new CompletableFuture<>();
+        lifecycle.scheduler().runForEntity(player, () -> setNow(lifecycle, player, code, answer));
+        return answer;
+    }
+
+    private static void setNow(MCIdentityProfessionsLifecycle lifecycle, Player player, String code,
+                               CompletableFuture<String> answer) {
+        MCIdentityProfessionsProvider provider = lifecycle.provider();
+        String previous = provider.getActiveProfession(player.getUniqueId()).orElse(null);
+        if (previous == null || provider.isEquipPending(player.getUniqueId())) {
+            answer.complete("Error: The profession of " + player.getName() + " cannot be changed right now.");
+            return;
+        }
+        if (previous.equalsIgnoreCase(code)) {
+            answer.complete("Error: " + player.getName() + " already wears " + code + ".");
+            return;
+        }
+        boolean takeOff = BaseProfession.isBaseProfession(code);
+        MCProfessionEvent event = takeOff ? new MCProfessionUnequipEvent(player, previous)
+                : new MCProfessionEquipEvent(player, previous, code);
+        Bukkit.getPluginManager().callEvent(event);
+        if (((Cancellable) event).isCancelled()) {
+            answer.complete("Error: Another plugin refused the change.");
+            return;
+        }
+        String displayName = provider.getProfession(code).displayName();
+        apply(lifecycle, player, code, takeOff ? ActionType.UNEQUIP : ActionType.EQUIP,
+                ChatColor.GREEN + "You are now wearing " + displayName + ".", false)
+            .whenComplete((v, ex) -> answer.complete(ex == null
+                    ? player.getName() + " now wears " + displayName + "."
+                    : "Error: The profession could not be saved."));
+    }
+
+    /**
      * Checks the swap cooldown and any change already in flight.
      * @param provider The provider.
      * @param player The player.
@@ -137,13 +191,14 @@ public final class ProfessionWearing {
      * @param actionType The action to log.
      * @param message The message sent on success.
      * @param reopenGui Whether to reopen the profession GUI.
+     * @return Completes when the change is stored.
      */
-    private static void apply(MCIdentityProfessionsLifecycle lifecycle, Player player, String code, ActionType actionType,
+    private static CompletableFuture<Void> apply(MCIdentityProfessionsLifecycle lifecycle, Player player, String code, ActionType actionType,
                               String message, boolean reopenGui) {
         UUID playerUuid = player.getUniqueId();
         MCIdentityProfessionsProvider provider = lifecycle.provider();
         provider.setEquipPending(playerUuid, true);
-        provider.setActiveProfession(playerUuid, code)
+        return provider.setActiveProfession(playerUuid, code)
             // The change is stored: a log entry that fails, which storage reports itself, does not undo it.
             .thenCompose(v -> provider.logAction(playerUuid, code, actionType).exceptionally(ex -> null))
             .whenComplete((v, ex) -> {

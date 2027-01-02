@@ -2,7 +2,7 @@
 
 Professions for [MCIdentity](https://github.com/MCOriax/mcidentity) on SpigotMC, PaperMC and Folia, from one jar. A player wears one profession at a time and keeps its level and EXP.
 
-- `/profession` opens the menu; `/profession wear <profession>`, `unwear`, `check`, `help`.
+- `/profession` opens the menu; `/profession wear <profession>`, `unwear`, `check`, `help`. Operators have `/profession set <player> <profession>`.
 - Professions are settings in the database: write your own, or install [MCIdentityProfessionExamples](https://github.com/MCOriax/mcidentity-profession-examples).
 - 73 EXP actions, profession effects, and a level on MCIdentity's action bar and name tag.
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB or the MCEngine central server.

@@ -7,7 +7,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /profession help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcoriax.mcidentity.professions.command.use;mcoriax.mcidentity.professions.command.help;mcoriax.mcidentity.professions.command.check;mcoriax.mcidentity.professions.command.wear;mcoriax.mcidentity.professions.command.unwear;mcoriax.mcidentity.professions.command.version;mcoriax.mcidentity.professions.command.ask;mcoriax.mcidentity.professions.command.chat;mcoriax.mcidentity.professions.command.log
+    permission: mcoriax.mcidentity.professions.command.use;mcoriax.mcidentity.professions.command.help;mcoriax.mcidentity.professions.command.check;mcoriax.mcidentity.professions.command.wear;mcoriax.mcidentity.professions.command.unwear;mcoriax.mcidentity.professions.command.set;mcoriax.mcidentity.professions.command.version;mcoriax.mcidentity.professions.command.ask;mcoriax.mcidentity.professions.command.chat;mcoriax.mcidentity.professions.command.log
 api-version: '1.20'
 folia-supported: true
 depend:
@@ -30,17 +30,22 @@ permissions:
   mcoriax.mcidentity.professions.tool.mcidentity_get_my_profession:
     description: Let the AI read the profession you wear.
     default: true
+  mcoriax.mcidentity.professions.tool.mcidentity_set_player_profession:
+    description: Let the AI set the profession a player wears.
+    default: op
   mcoriax.mcidentity.professions.*:
     description: Grants every profession command and every profession
     default: op
     children:
       mcoriax.mcidentity.professions.tool.*: true
+      mcoriax.mcidentity.professions.tool.mcidentity_set_player_profession: true
       mcoriax.mcidentity.profession.*: true
       mcoriax.mcidentity.professions.command.use: true
       mcoriax.mcidentity.professions.command.help: true
       mcoriax.mcidentity.professions.command.check: true
       mcoriax.mcidentity.professions.command.wear: true
       mcoriax.mcidentity.professions.command.unwear: true
+      mcoriax.mcidentity.professions.command.set: true
       mcoriax.mcidentity.professions.command.version: true
       mcoriax.mcidentity.professions.command.ask: true
       mcoriax.mcidentity.professions.command.chat: true
@@ -70,6 +75,10 @@ permissions:
   mcoriax.mcidentity.professions.command.unwear:
     description: Take off the worn profession with /profession unwear
     default: true
+
+  mcoriax.mcidentity.professions.command.set:
+    description: Set the profession of a player with /profession set
+    default: op
 
   mcoriax.mcidentity.professions.command.version:
     description: Check for a newer version with /profession version check

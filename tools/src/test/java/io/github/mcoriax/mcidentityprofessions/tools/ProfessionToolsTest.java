@@ -33,6 +33,11 @@ class ProfessionToolsTest {
         private final List<UUID> lookups = new ArrayList<>();
         private final Optional<ProfessionSnapshot> identity;
 
+        @Override
+        public CompletableFuture<String> setProfession(String playerName, String professionCode) {
+            return CompletableFuture.completedFuture(playerName + " " + professionCode);
+        }
+
         private FakePort(Optional<ProfessionSnapshot> identity) {
             this.identity = identity;
         }
@@ -52,6 +57,16 @@ class ProfessionToolsTest {
 
     private static ProfessionSnapshot sample() {
         return new ProfessionSnapshot("miner", "Miner", false, 5, 100, 250, 1000);
+    }
+
+    @org.junit.jupiter.api.Test
+    void theSetToolIsAConfirmedReward() {
+        AgentTool tool = new SetPlayerProfessionTool(new FakePort(Optional.empty()));
+
+        assertTrue(tool.needsConfirmation());
+        assertTrue(tool.getCategories().contains(AgentTool.REWARD_CATEGORY));
+        assertEquals("steve miner", tool.execute(Map.of("player", "steve", "profession", "miner"),
+            new ToolCaller("server", null)).join());
     }
 
     private static List<AgentTool> tools(ProfessionToolPort port) {

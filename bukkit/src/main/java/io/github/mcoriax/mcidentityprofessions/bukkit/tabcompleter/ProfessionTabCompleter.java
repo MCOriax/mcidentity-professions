@@ -6,6 +6,7 @@ import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvi
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,6 +51,14 @@ public class ProfessionTabCompleter implements TabCompleter {
         if (args.length == 1) {
             return completeSubCommand(sender, args);
         }
+        if (args.length > 1 && args[0].equalsIgnoreCase("set")) {
+            if (args.length == 2) {
+                return startingWith(sender.getServer().getOnlinePlayers().stream().map(Player::getName)
+                        .collect(Collectors.toList()), args[1]);
+            }
+            return args.length == 3 ? startingWith(provider.getProfessions().stream()
+                    .map(ProfessionDefinition::code).sorted().collect(Collectors.toList()), args[2]) : new ArrayList<>();
+        }
         return args.length == 2 && args[0].equalsIgnoreCase("wear")
             ? startingWith(wearableProfessions(sender), args[1]) : new ArrayList<>();
     }
@@ -90,9 +99,9 @@ public class ProfessionTabCompleter implements TabCompleter {
      * @return The matching options.
      */
     private static List<String> startingWith(Collection<String> options, String typed) {
-        String prefix = typed.toLowerCase();
+        String prefix = typed.toLowerCase(Locale.ROOT);
         return options.stream()
-                .filter(s -> s.startsWith(prefix))
+                .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(prefix))
                 .collect(Collectors.toList());
     }
 }
