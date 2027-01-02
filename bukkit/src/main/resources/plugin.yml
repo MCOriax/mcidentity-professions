@@ -19,7 +19,7 @@ softdepend:
   - MCRealm
 author: MCOriax
 website: https://github.com/MCOriax/mcidentity-professions
-description: Professions for MCIdentity
+description: Professions for MCIdentity. A player wears one profession at a time and keeps level and EXP per profession; players view, wear and take off professions.
 
 permissions:
   mcoriax.mcidentity.professions.tool.*:
