@@ -6,7 +6,7 @@ import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.UpdateOptions;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
 import io.github.mcoriax.mcidentityprofessions.common.model.ProfessionProgressRecord;
 import org.bson.Document;
 import org.bson.conversions.Bson;
@@ -107,12 +107,11 @@ class MongoDBTest {
     }
 
     @Test
-    @DisplayName("Logs go to profession_logs")
-    void logAction() {
-        db.logAction(playerId, "miner", ActionType.EQUIP).join();
+    @DisplayName("Added time goes to profession_wears")
+    void addWornTime() {
+        db.addWornTime(playerId, 5).join();
 
-        verify(mockDatabase).getCollection("profession_logs");
-        verify(mockCollection).insertOne(any(Document.class));
+        verify(mockDatabase).getCollection("profession_wears");
     }
 
 }

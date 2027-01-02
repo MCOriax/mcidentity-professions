@@ -1,5 +1,8 @@
 package io.github.mcoriax.mcidentityprofessions.common.db;
 
+import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionWear;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearTotal;
 import io.github.mcoriax.mcidentity.common.db.DatabaseWorker;
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
@@ -10,7 +13,6 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.UpdateOptions;
 import io.github.mcoriax.mcidentityprofessions.api.db.IMCIdentityProfessionsDB;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
 import io.github.mcoriax.mcidentityprofessions.api.model.Profession;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentityprofessions.common.model.ConfiguredProfession;
@@ -28,7 +30,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
 import static io.github.mcoriax.mcidentityprofessions.common.db.MongoDocuments.COLLECTION_ACTIVE;
-import static io.github.mcoriax.mcidentityprofessions.common.db.MongoDocuments.COLLECTION_LOGS;
+import static io.github.mcoriax.mcidentityprofessions.common.db.MongoDocuments.COLLECTION_WEARS;
 import static io.github.mcoriax.mcidentityprofessions.common.db.MongoDocuments.COLLECTION_PROFESSIONS;
 import static io.github.mcoriax.mcidentityprofessions.common.db.MongoDocuments.COLLECTION_PROGRESS;
 import static io.github.mcoriax.mcidentityprofessions.common.db.MongoDocuments.FIELD_ACTIVE_PROFESSION;
@@ -192,9 +194,30 @@ public class MongoDB implements IMCIdentityProfessionsDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return worker.write(() -> database.getCollection(COLLECTION_LOGS)
-            .insertOne(MongoDocuments.logEntry(playerUuid, professionCode, actionType)));
+    public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
+        return worker.read(false, () -> wears().record(playerUuid, professionCode, cause, System.currentTimeMillis()));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Void> addWornTime(UUID playerUuid, long seconds) {
+        return worker.write(() -> wears().addTime(playerUuid, seconds));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<List<WearTotal>> getWearTotals(UUID playerUuid) {
+        return worker.read(List.of(), () -> wears().totals(playerUuid));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<List<ProfessionWear>> getWears(String professionCode, int limit) {
+        return worker.read(List.of(), () -> wears().newest(professionCode, limit));
+    }
+
+    private MongoWears wears() {
+        return new MongoWears(database.getCollection(COLLECTION_WEARS));
     }
 
 

@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentityprofessions.common;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionSession;
 import io.github.mcoriax.mcidentityprofessions.common.model.ProfessionProgressRecord;
 import org.junit.jupiter.api.DisplayName;
@@ -25,13 +25,13 @@ class MCIdentityProfessionsProviderMutationTest extends ProviderTestSupport {
     }
 
     @Test
-    @DisplayName("logAction normalizes the profession code and delegates")
-    void testLogActionDelegates() {
-        when(mockDatabase.logAction(any(), any(), any())).thenReturn(CompletableFuture.completedFuture(null));
+    @DisplayName("recordWear normalizes the profession code and delegates")
+    void testRecordWearDelegates() {
+        when(mockDatabase.recordWear(any(), any(), any())).thenReturn(CompletableFuture.completedFuture(true));
 
-        provider.logAction(playerId, " Miner ", ActionType.EQUIP).join();
+        provider.recordWear(playerId, " Miner ", WearCause.SELF).join();
 
-        verify(mockDatabase).logAction(playerId, "miner", ActionType.EQUIP);
+        verify(mockDatabase).recordWear(playerId, "miner", WearCause.SELF);
     }
 
     @Test

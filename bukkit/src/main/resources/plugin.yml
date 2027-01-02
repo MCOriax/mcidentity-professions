@@ -7,7 +7,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /profession help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcoriax.mcidentity.professions.command.use;mcoriax.mcidentity.professions.command.help;mcoriax.mcidentity.professions.command.check;mcoriax.mcidentity.professions.command.wear;mcoriax.mcidentity.professions.command.unwear;mcoriax.mcidentity.professions.command.set;mcoriax.mcidentity.professions.command.version;mcoriax.mcidentity.professions.command.ask;mcoriax.mcidentity.professions.command.chat;mcoriax.mcidentity.professions.command.log
+    permission: mcoriax.mcidentity.professions.command.use;mcoriax.mcidentity.professions.command.help;mcoriax.mcidentity.professions.command.check;mcoriax.mcidentity.professions.command.wear;mcoriax.mcidentity.professions.command.unwear;mcoriax.mcidentity.professions.command.set;mcoriax.mcidentity.professions.command.usage;mcoriax.mcidentity.professions.command.wearers;mcoriax.mcidentity.professions.command.version;mcoriax.mcidentity.professions.command.ask;mcoriax.mcidentity.professions.command.chat;mcoriax.mcidentity.professions.command.log
 api-version: '1.20'
 folia-supported: true
 depend:
@@ -33,6 +33,9 @@ permissions:
   mcoriax.mcidentity.professions.tool.mcidentity_set_player_profession:
     description: Let the AI set the profession a player wears.
     default: op
+  mcoriax.mcidentity.professions.tool.mcidentity_get_profession_usage:
+    description: Let the AI read the wear history, which professions are worn most and who wore them.
+    default: op
   mcoriax.mcidentity.professions.*:
     description: Grants every profession command and every profession
     default: op
@@ -46,6 +49,9 @@ permissions:
       mcoriax.mcidentity.professions.command.wear: true
       mcoriax.mcidentity.professions.command.unwear: true
       mcoriax.mcidentity.professions.command.set: true
+      mcoriax.mcidentity.professions.command.usage: true
+      mcoriax.mcidentity.professions.command.wearers: true
+      mcoriax.mcidentity.professions.tool.mcidentity_get_profession_usage: true
       mcoriax.mcidentity.professions.command.version: true
       mcoriax.mcidentity.professions.command.ask: true
       mcoriax.mcidentity.professions.command.chat: true
@@ -78,6 +84,14 @@ permissions:
 
   mcoriax.mcidentity.professions.command.set:
     description: Set the profession of a player with /profession set
+    default: op
+
+  mcoriax.mcidentity.professions.command.usage:
+    description: See the professions worn most with /profession usage
+    default: op
+
+  mcoriax.mcidentity.professions.command.wearers:
+    description: See who has worn a profession with /profession wearers
     default: op
 
   mcoriax.mcidentity.professions.command.version:

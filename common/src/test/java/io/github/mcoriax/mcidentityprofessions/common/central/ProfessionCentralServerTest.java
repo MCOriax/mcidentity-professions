@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentityprofessions.common.model.ProfessionProgressRecord;
 import org.junit.jupiter.api.AfterEach;
@@ -204,17 +204,17 @@ class ProfessionCentralServerTest {
     }
 
     @Test
-    void logActionPostsAuditEntry() throws Exception {
+    void recordWearPostsTheWear() throws Exception {
         UUID player = UUID.randomUUID();
-        responseStatus = 201;
-        client.logAction(player, "miner", ActionType.EQUIP).get();
+        responseBody = "{\"changed\":true}";
+        assertTrue(client.recordWear(player, "miner", WearCause.SELF).get());
 
         CapturedRequest request = onlyRequest();
-        assertEquals("/v1/profession-logs", request.path());
+        assertEquals("/v1/profession-wears", request.path());
         JsonObject body = JsonParser.parseString(request.body()).getAsJsonObject();
         assertEquals(player.toString(), body.get("playerUuid").getAsString());
         assertEquals("miner", body.get("professionCode").getAsString());
-        assertEquals("EQUIP", body.get("actionType").getAsString());
+        assertEquals("SELF", body.get("cause").getAsString());
     }
 
     @Test

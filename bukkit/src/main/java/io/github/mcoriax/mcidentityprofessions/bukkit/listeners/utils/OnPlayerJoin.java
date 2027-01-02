@@ -1,6 +1,7 @@
 package io.github.mcoriax.mcidentityprofessions.bukkit.listeners.utils;
 
 import io.github.mcoriax.mcidentityprofessions.bukkit.MCIdentityProfessionsLifecycle;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
 import io.github.mcoriax.mcidentityprofessions.common.BaseProfession;
 import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvider;
 import org.bukkit.Bukkit;
@@ -40,6 +41,8 @@ public final class OnPlayerJoin {
         provider.loadSession(playerUuid)
             .thenAccept(session -> lifecycle.scheduler().runForEntity(player, () -> {
                 String code = session.professionCode();
+                provider.recordWear(playerUuid, code, WearCause.JOINED);
+                lifecycle.wearClock().start(playerUuid);
                 player.sendMessage(BaseProfession.isBaseProfession(code)
                     ? ChatColor.GREEN + "You are playing as the base Player profession."
                     : ChatColor.GREEN + "You are wearing " + provider.getProfession(code).displayName() + ".");

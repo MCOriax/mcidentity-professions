@@ -26,6 +26,8 @@ import io.github.mcoriax.mcidentityprofessions.bukkit.display.ProfessionDisplay;
 import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvider;
 import io.github.mcoriax.mcidentityprofessions.tools.MyProfessionTool;
 import io.github.mcoriax.mcidentityprofessions.tools.SetPlayerProfessionTool;
+import io.github.mcoriax.mcidentityprofessions.tools.ProfessionUsageTool;
+import io.github.mcoriax.mcidentityprofessions.bukkit.profession.WearClock;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
@@ -51,6 +53,7 @@ public final class MCIdentityProfessionsLifecycle {
     private PassiveExpService passiveExp;
     private MCIdentityProvider identity;
     private ProfessionDisplay display;
+    private WearClock wearClock;
 
     /**
      * @param plugin The plugin this starts and stops.
@@ -79,10 +82,13 @@ public final class MCIdentityProfessionsLifecycle {
         experience = new ExperienceManager(this);
         passiveExp = new PassiveExpService(this);
         passiveExp.start();
+        wearClock = WearClock.of(this);
+        wearClock.flushRegularly(this);
         registerCommand();
         registerListeners();
         BukkitProfessionToolPort port = new BukkitProfessionToolPort(this);
-        AgentServices.register(plugin, List.of(new MyProfessionTool(port), new SetPlayerProfessionTool(port)));
+        AgentServices.register(plugin, List.of(new MyProfessionTool(port), new SetPlayerProfessionTool(port),
+            new ProfessionUsageTool(port)));
         display = new ProfessionDisplay(provider);
         identity.registerDisplay(display);
         // Last, so an add-on that depends on this plugin finds it ready.
@@ -100,6 +106,10 @@ public final class MCIdentityProfessionsLifecycle {
         // The buffered EXP needs the storage that closes below.
         if (passiveExp != null) {
             passiveExp.stop();
+        }
+        // Quit events do not fire for the players still online.
+        if (wearClock != null) {
+            wearClock.flushAll();
         }
         if (display != null) {
             identity.unregisterDisplay(display);
@@ -222,6 +232,10 @@ public final class MCIdentityProfessionsLifecycle {
     }
 
     /** {@return the service that awards playtime EXP} */
+    public WearClock wearClock() {
+        return wearClock;
+    }
+
     public PassiveExpService passiveExp() {
         return passiveExp;
     }

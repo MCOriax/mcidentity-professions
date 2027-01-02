@@ -1,8 +1,12 @@
 package io.github.mcoriax.mcidentityprofessions.common.db;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
+import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionWear;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearTotal;
 import io.github.mcoriax.mcidentityprofessions.api.model.Profession;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentityprofessions.common.model.ProfessionProgressRecord;
@@ -120,19 +124,24 @@ class SQLiteDBRoundTripTest {
     }
 
     @Test
-    @DisplayName("Profession changes are logged with the player UUID")
-    void logAction() throws Exception {
-        db.logAction(playerId, "miner", ActionType.EQUIP).join();
-        db.logAction(playerId, "miner", ActionType.UNEQUIP).join();
+    @DisplayName("A wear is ended by the next one and counts only the time added to it")
+    void wearHistory() {
+        assertTrue(db.recordWear(playerId, "miner", WearCause.SELF).join());
+        assertFalse(db.recordWear(playerId, "miner", WearCause.JOINED).join());
+        db.addWornTime(playerId, 60).join();
+        db.recordWear(playerId, "farmer", WearCause.SET).join();
+        db.addWornTime(playerId, 30).join();
+        db.recordWear(playerId, null, WearCause.SELF).join();
+        db.addWornTime(playerId, 99).join();
+        db.recordWear(UUID.randomUUID(), "miner", WearCause.SELF).join();
 
-        try (Connection conn = DriverManager.getConnection("jdbc:sqlite:" + file);
-             PreparedStatement ps = conn.prepareStatement(
-                 "SELECT COUNT(*) FROM profession_logs WHERE player_uuid = ? AND profession_code = 'miner'")) {
-            ps.setString(1, playerId.toString());
-            try (ResultSet rs = ps.executeQuery()) {
-                assertTrue(rs.next());
-                assertEquals(2, rs.getInt(1));
-            }
-        }
+        assertEquals(List.of(new WearTotal("miner", 2, 2, 60), new WearTotal("farmer", 1, 1, 30)),
+            db.getWearTotals(null).join());
+        assertEquals(1, db.getWearTotals(playerId).join().get(0).wearers());
+        ProfessionWear mine = db.getWears("miner", 10).join().stream()
+            .filter(wear -> wear.playerUuid().equals(playerId)).findFirst().orElseThrow();
+        assertEquals(WearCause.SET, mine.removedCause());
+        assertEquals("farmer", mine.replacedBy());
+        assertNull(db.getWears("farmer", 10).join().get(0).replacedBy());
     }
 }

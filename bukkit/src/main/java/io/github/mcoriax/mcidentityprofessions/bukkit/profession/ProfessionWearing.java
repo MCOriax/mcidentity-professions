@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentityprofessions.bukkit.profession;
 
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
 import io.github.mcoriax.mcidentityprofessions.bukkit.MCIdentityProfessionsLifecycle;
 import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.OpenProfessionGui;
 import io.github.mcoriax.mcidentityprofessions.bukkit.event.MCProfessionEquipEvent;
@@ -78,7 +78,7 @@ public final class ProfessionWearing {
         }
 
         String displayName = lifecycle.provider().getProfession(code).displayName();
-        apply(lifecycle, player, code, ActionType.EQUIP,
+        apply(lifecycle, player, code, WearCause.SELF,
                 ChatColor.GREEN + "You are now wearing " + displayName + ".", reopenGui);
     }
 
@@ -108,7 +108,7 @@ public final class ProfessionWearing {
             return;
         }
 
-        apply(lifecycle, player, BaseProfession.CODE, ActionType.UNEQUIP,
+        apply(lifecycle, player, BaseProfession.CODE, WearCause.SELF,
                 ChatColor.GREEN + "Profession removed. You are back to the base Player profession.", reopenGui);
     }
 
@@ -156,7 +156,7 @@ public final class ProfessionWearing {
             return;
         }
         String displayName = provider.getProfession(code).displayName();
-        apply(lifecycle, player, code, takeOff ? ActionType.UNEQUIP : ActionType.EQUIP,
+        apply(lifecycle, player, code, WearCause.SET,
                 ChatColor.GREEN + "You are now wearing " + displayName + ".", false)
             .whenComplete((v, ex) -> answer.complete(ex == null
                     ? player.getName() + " now wears " + displayName + "."
@@ -188,19 +188,24 @@ public final class ProfessionWearing {
      * @param lifecycle The services of the running plugin.
      * @param player The player.
      * @param code The profession now worn.
-     * @param actionType The action to log.
+     * @param cause Why, for the wear history.
      * @param message The message sent on success.
      * @param reopenGui Whether to reopen the profession GUI.
      * @return Completes when the change is stored.
      */
-    private static CompletableFuture<Void> apply(MCIdentityProfessionsLifecycle lifecycle, Player player, String code, ActionType actionType,
+    private static CompletableFuture<Void> apply(MCIdentityProfessionsLifecycle lifecycle, Player player, String code, WearCause cause,
                               String message, boolean reopenGui) {
         UUID playerUuid = player.getUniqueId();
         MCIdentityProfessionsProvider provider = lifecycle.provider();
         provider.setEquipPending(playerUuid, true);
         return provider.setActiveProfession(playerUuid, code)
-            // The change is stored: a log entry that fails, which storage reports itself, does not undo it.
-            .thenCompose(v -> provider.logAction(playerUuid, code, actionType).exceptionally(ex -> null))
+            // The change is stored: a history entry that fails, which storage reports itself, does not undo it.
+            .thenCompose(v -> {
+                // Queued before the history changes, so the time counts for what was worn until now.
+                lifecycle.wearClock().flush(playerUuid);
+                return provider.recordWear(playerUuid, code, cause).<Void>thenApply(changed -> null)
+                    .exceptionally(ex -> null);
+            })
             .whenComplete((v, ex) -> {
                 // Kept outside the player's thread, so a player who left is not locked out.
                 if (ex == null) {

@@ -85,7 +85,7 @@ class SqlDialectTest {
         verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_profession_progress"));
         verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_professions"));
         verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS player_profession_progress"));
-        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS profession_logs"));
+        verify(mockConnection).prepareStatement(contains("CREATE TABLE IF NOT EXISTS profession_wears"));
         db.shutdown();
     }
 

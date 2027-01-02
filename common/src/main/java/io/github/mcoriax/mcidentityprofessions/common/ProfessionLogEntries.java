@@ -31,6 +31,10 @@ final class ProfessionLogEntries {
                 .with("profession", arguments[1]);
             case "updateProgress" -> progress(LogDraft.audit("progress.set"), arguments, (ProfessionProgress) arguments[2]);
             case "replaceProgress" -> Boolean.TRUE.equals(answer) ? gained(arguments) : null;
+            case "recordWear" -> Boolean.TRUE.equals(answer)
+                ? LogDraft.activity("profession.wear").player((UUID) arguments[0])
+                    .with("profession", arguments[1]).with("cause", arguments[2])
+                : null;
             default -> null;
         };
     }

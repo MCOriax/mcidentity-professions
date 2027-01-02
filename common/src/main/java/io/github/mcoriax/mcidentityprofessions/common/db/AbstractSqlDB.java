@@ -1,9 +1,11 @@
 package io.github.mcoriax.mcidentityprofessions.common.db;
 
+import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionWear;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearTotal;
 import io.github.mcoriax.mcidentity.common.db.DatabaseWorker;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcoriax.mcidentityprofessions.api.db.IMCIdentityProfessionsDB;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
 import io.github.mcoriax.mcidentityprofessions.api.model.Profession;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentityprofessions.common.model.ConfiguredProfession;
@@ -256,16 +258,26 @@ public abstract class AbstractSqlDB implements IMCIdentityProfessionsDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return write(conn -> {
-            String sql = "INSERT INTO profession_logs (player_uuid, profession_code, action_type) VALUES (?, ?, ?)";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, playerUuid.toString());
-                ps.setString(2, professionCode);
-                ps.setString(3, actionType.name());
-                ps.executeUpdate();
-            }
-        });
+    public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
+        return read(conn -> SqlWears.record(conn, playerUuid, professionCode, cause, System.currentTimeMillis()));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Void> addWornTime(UUID playerUuid, long seconds) {
+        return write(conn -> SqlWears.addTime(conn, playerUuid, seconds));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<List<WearTotal>> getWearTotals(UUID playerUuid) {
+        return read(conn -> SqlWears.totals(conn, playerUuid));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<List<ProfessionWear>> getWears(String professionCode, int limit) {
+        return read(conn -> SqlWears.newest(conn, professionCode, limit));
     }
 
 

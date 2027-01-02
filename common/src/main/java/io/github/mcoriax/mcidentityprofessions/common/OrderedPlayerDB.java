@@ -1,7 +1,10 @@
 package io.github.mcoriax.mcidentityprofessions.common;
 
+import java.util.List;
+import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionWear;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearTotal;
 import io.github.mcoriax.mcidentityprofessions.api.db.IMCIdentityProfessionsDB;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
 import io.github.mcoriax.mcidentityprofessions.api.model.Profession;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 
@@ -70,8 +73,23 @@ final class OrderedPlayerDB implements IMCIdentityProfessionsDB {
     }
 
     @Override
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return queue.run(playerUuid, () -> database.logAction(playerUuid, professionCode, actionType));
+    public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
+        return queue.run(playerUuid, () -> database.recordWear(playerUuid, professionCode, cause));
+    }
+
+    @Override
+    public CompletableFuture<Void> addWornTime(UUID playerUuid, long seconds) {
+        return queue.run(playerUuid, () -> database.addWornTime(playerUuid, seconds));
+    }
+
+    @Override
+    public CompletableFuture<List<WearTotal>> getWearTotals(UUID playerUuid) {
+        return database.getWearTotals(playerUuid);
+    }
+
+    @Override
+    public CompletableFuture<List<ProfessionWear>> getWears(String professionCode, int limit) {
+        return database.getWears(professionCode, limit);
     }
 
 

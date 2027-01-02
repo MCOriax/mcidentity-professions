@@ -2,6 +2,7 @@ package io.github.mcoriax.mcidentityprofessions.bukkit.bridge.mcagents;
 
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionSession;
 import io.github.mcoriax.mcidentityprofessions.bukkit.MCIdentityProfessionsLifecycle;
+import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionUsageReport;
 import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionWearing;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentityprofessions.common.BaseProfession;
@@ -52,6 +53,15 @@ public final class BukkitProfessionToolPort implements ProfessionToolPort {
     public CompletableFuture<String> setProfession(String playerName, String professionCode) {
         return plugin.isEnabled() ? ProfessionWearing.set(lifecycle, playerName, professionCode)
             : CompletableFuture.completedFuture("Error: MCIdentityProfessions is not running.");
+    }
+
+    @Override
+    public CompletableFuture<String> usage(String playerName, String professionCode) {
+        if (!plugin.isEnabled()) {
+            return CompletableFuture.completedFuture("Error: MCIdentityProfessions is not running.");
+        }
+        return professionCode.isBlank() ? ProfessionUsageReport.usage(lifecycle, playerName)
+            : ProfessionUsageReport.wearers(lifecycle, professionCode);
     }
 
     @Override

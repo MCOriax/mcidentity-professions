@@ -34,4 +34,7 @@ public interface ProfessionToolPort {
      * @return The answer for whoever asked; a refusal starts with {@code Error:}.
      */
     CompletableFuture<String> setProfession(String playerName, String professionCode);
+
+    /** The wearers of the profession when one is given, else the professions worn most by the player or by all. */
+    CompletableFuture<String> usage(String playerName, String professionCode);
 }

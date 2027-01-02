@@ -52,7 +52,7 @@ Not for giving a level or EXP.
    ```java
    package com.example.myplugin;
 
-   import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
+   import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
    import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvider;
    import org.bukkit.Bukkit;
 
@@ -90,14 +90,15 @@ Not for giving a level or EXP.
            }
            provider.setSwapCooldown(player);
            return provider.setActiveProfession(player, code)
-               .thenCompose(done -> provider.logAction(player, code, ActionType.EQUIP))
+               .thenCompose(done -> provider.recordWear(player, code, WearCause.SET))
                .thenApply(done -> null);
        }
 
        /** Takes the profession off. The player is then in the base profession "player". */
        public static CompletableFuture<Void> takeOff(UUID player) {
            MCIdentityProfessionsProvider provider = provider();
-           return provider == null ? CompletableFuture.completedFuture(null) : provider.clearActiveProfession(player);
+           return provider == null ? CompletableFuture.completedFuture(null) : provider.clearActiveProfession(player)
+               .thenCompose(done -> provider.recordWear(player, null, WearCause.SET)).thenApply(done -> null);
        }
    }
    ```
@@ -114,7 +115,7 @@ Not for giving a level or EXP.
 |---|---|
 | `CompletableFuture<Void> setActiveProfession(UUID, String code)` | Stores the profession. An online player wears it as soon as it is stored, and its effects start. |
 | `CompletableFuture<Void> clearActiveProfession(UUID)` | The same with the base profession `player` |
-| `CompletableFuture<Void> logAction(UUID, String code, ActionType)` | Adds an entry to the stored log: `ActionType.EQUIP` or `ActionType.UNEQUIP` |
+| `CompletableFuture<Boolean> recordWear(UUID, String code, WearCause)` | Writes the change into the wear history, which play time is counted on. Use `WearCause.SET`, and `null` as code when you take the profession off. |
 | `boolean isOnSwapCooldown(UUID)`, `long getRemainingSwapCooldownMillis(UUID)` | Whether and how long the player has to wait. The time is `profession_swap_cooldown` of the server; 0 means never. |
 | `void setSwapCooldown(UUID)`, `void clearSwapCooldown(UUID)` | Starts or ends the wait |
 | `String formatTime(long millis)` | Text such as `2m 5s` |

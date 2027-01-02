@@ -4,7 +4,7 @@ import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentityprofessions.common.model.ProfessionProgressRecord;
 import org.junit.jupiter.api.BeforeEach;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -119,15 +119,15 @@ class ExpLedgerTest extends ProviderTestSupport {
     @Test
     @DisplayName("Gains made while a write waits are stored together")
     void gainsAreStoredTogether() {
-        CompletableFuture<Void> slow = new CompletableFuture<>();
-        when(mockDatabase.logAction(any(), any(), any())).thenReturn(slow);
-        provider.logAction(playerId, "miner", ActionType.EQUIP);
+        CompletableFuture<Boolean> slow = new CompletableFuture<>();
+        when(mockDatabase.recordWear(any(), any(), any())).thenReturn(slow);
+        provider.recordWear(playerId, "miner", WearCause.SELF);
 
         for (int i = 0; i < 5; i++) {
             provider.addExp(playerId, "miner", 1);
         }
         assertProgress(shown(), 1, 95);
-        slow.complete(null);
+        slow.complete(true);
 
         assertProgress(stored, 1, 95);
         verify(mockDatabase).replaceProgress(any(), any(), any(), any());

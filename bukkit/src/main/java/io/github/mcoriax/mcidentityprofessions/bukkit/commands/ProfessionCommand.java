@@ -6,6 +6,7 @@ import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.OpenProfess
 import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.RenderProfessionInfo;
 import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.SendHelp;
 import io.github.mcoriax.mcidentityprofessions.bukkit.permission.Permissions;
+import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionUsageReport;
 import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionWearing;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -48,6 +49,11 @@ public class ProfessionCommand implements CommandExecutor {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (args.length > 0 && args[0].equalsIgnoreCase("set")) {
             handleSet(sender, args);
+            return true;
+        }
+
+        if (args.length > 0 && (args[0].equalsIgnoreCase("usage") || args[0].equalsIgnoreCase("wearers"))) {
+            handleHistory(sender, args);
             return true;
         }
 
@@ -131,21 +137,34 @@ public class ProfessionCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.RED + "Usage: /profession set <player> <profession>");
             return;
         }
-        ProfessionWearing.set(lifecycle, args[1], args[2]).thenAccept(answer -> {
-            String text = answer.startsWith("Error: ")
-                    ? ChatColor.RED + answer.substring(7) : ChatColor.GREEN + answer;
-            if (sender instanceof Player player) {
-                lifecycle.scheduler().runForEntity(player, () -> player.sendMessage(text));
-            } else {
-                sender.sendMessage(text);
-            }
-        });
+        ProfessionWearing.set(lifecycle, args[1], args[2]).thenAccept(answer -> reply(sender, answer));
     }
 
-    /**
-     * Handles {@code /profession check}, describing the worn profession.
-     * @param player The player who issued the command.
-     */
+    private void handleHistory(CommandSender sender, String[] args) {
+        boolean usage = args[0].equalsIgnoreCase("usage");
+        if (!permitted(sender, usage ? Permissions.USAGE : Permissions.WEARERS)) {
+            return;
+        }
+        if (!usage && args.length < 2) {
+            sender.sendMessage(ChatColor.RED + "Usage: /profession wearers <profession>");
+            return;
+        }
+        (usage ? ProfessionUsageReport.usage(lifecycle, args.length < 2 ? null : args[1])
+                : ProfessionUsageReport.wearers(lifecycle, args[1]))
+            .exceptionally(ex -> "Error: The wear history could not be read.")
+            .thenAccept(answer -> reply(sender, answer));
+    }
+
+    private void reply(CommandSender sender, String answer) {
+        String text = answer.startsWith("Error: ")
+                ? ChatColor.RED + answer.substring(7) : ChatColor.GREEN + answer;
+        if (sender instanceof Player player) {
+            lifecycle.scheduler().runForEntity(player, () -> player.sendMessage(text));
+        } else {
+            sender.sendMessage(text);
+        }
+    }
+
     private void handleCheck(Player player) {
         Optional<ProfessionSession> session = lifecycle.provider().getSession(player.getUniqueId());
         if (session.isEmpty()) {
