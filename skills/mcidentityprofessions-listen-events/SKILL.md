@@ -39,7 +39,7 @@ Not for running something as long as a profession is worn: an event says nothing
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-professions-bukkit:0.5.0'
+       compileOnly 'io.github.mcoriax:mcidentity-professions-bukkit:0.6.0'
    }
    ```
 
