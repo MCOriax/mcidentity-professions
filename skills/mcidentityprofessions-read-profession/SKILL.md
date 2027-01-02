@@ -121,7 +121,7 @@ Not for the level or the stats of a player.
 
 | Function of `MCIdentityProfessionsProvider` | Result |
 |---|---|
-| `Optional<String> getActiveProfession(UUID)` | The code an online player wears, from RAM. `player` when they wear none. Empty when they are offline or still loading. |
+| `Optional<String> getActiveProfession(UUID)` | The code an online player wears, from RAM. `player` when they wear none. Empty when they are offline, still loading or wear no identity key. |
 | `CompletableFuture<Optional<String>> loadActiveProfession(UUID)` | The same from storage, for offline players. Empty when they never joined. |
 | `boolean hasProfession(String code)` | Whether a profession with this code is registered |
 | `ProfessionDefinition getProfession(String code)` | The profession. For a code that is not registered, one with default values, never null. |

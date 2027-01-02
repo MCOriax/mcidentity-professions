@@ -13,7 +13,7 @@ Depend on `io.github.mcoriax:mcidentity-professions-bukkit`; MCIdentity comes wi
 |---|---|
 | `registerProfession`, `registerProfessions` | Adds professions |
 | `getProfessions`, `getProfession`, `hasProfession` | Reads them |
-| `getSession`, `getActiveProfession`, `loadActiveProfession` | What a player wears |
+| `getSession`, `getActiveProfession`, `loadActiveProfession` | What the identity key a player wears holds. Empty without a key. |
 | `setActiveProfession`, `clearActiveProfession` | Changes it |
 | `recordWear`, `addWornTime`, `getWearTotals`, `getWears` | Wear history and online play time |
 | `awardExp` | Gives EXP |
