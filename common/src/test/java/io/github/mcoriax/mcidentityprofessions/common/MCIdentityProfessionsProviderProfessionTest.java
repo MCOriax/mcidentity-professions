@@ -60,6 +60,20 @@ class MCIdentityProfessionsProviderProfessionTest extends ProviderTestSupport {
     }
 
     @Test
+    @DisplayName("A profession is added, replaced and removed at run time, but never the base one")
+    void professionsChangeAtRunTime() {
+        provider.saveProfession(ProfessionDefinition.builder("miner").displayName("Mine").build());
+        provider.saveProfession(ProfessionDefinition.builder("miner").displayName("Digger").build());
+        assertEquals("Digger", provider.getProfession("miner").displayName());
+        provider.removeProfession("MINER");
+        assertFalse(provider.hasProfession("miner"));
+
+        provider.saveProfession(ProfessionDefinition.builder(BaseProfession.CODE).displayName("Other").build());
+        provider.removeProfession(BaseProfession.CODE);
+        assertEquals(BaseProfession.DISPLAY_NAME, provider.getProfession(BaseProfession.CODE).displayName());
+    }
+
+    @Test
     @DisplayName("The first registration of a code wins, and the base profession is always there first")
     void theFirstRegistrationWins() {
         assertTrue(provider.registerProfession(ProfessionDefinition.builder("miner").displayName("Mine").build()));

@@ -7,7 +7,7 @@ dependencies {
     api project(':api')
     api "io.github.mcoriax:mcidentity-api:${project.property('mcidentity-core-version')}"
     api "io.github.mcoriax:mcidentity-common:${project.property('mcidentity-core-version')}"
-    compileOnly 'io.github.mcengine:mclibs-common:0.16.0'
+    compileOnly 'io.github.mcengine:mclibs-common:0.18.0'
     compileOnly 'com.zaxxer:HikariCP:7.1.0'
     compileOnly 'com.google.code.gson:gson:2.15.0'
     compileOnly 'org.mongodb:mongodb-driver-sync:5.17.0'

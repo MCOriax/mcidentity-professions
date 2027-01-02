@@ -113,6 +113,24 @@ public class MCIdentityProfessionsProvider {
     }
 
     /**
+     * Adds a profession at run time, or replaces the one with its code. The base profession cannot be replaced.
+     * @param profession The profession.
+     * @return Completes when it is stored, so players can wear it.
+     */
+    public CompletableFuture<Void> saveProfession(ProfessionDefinition profession) {
+        professions.save(profession);
+        return database.createProfession(profession.code(), profession.displayName());
+    }
+
+    /**
+     * Removes a profession from RAM. Levels and EXP of players stay stored and count again when it is back.
+     * @param professionCode The profession's code. The base profession stays.
+     */
+    public void removeProfession(String professionCode) {
+        professions.remove(professionCode);
+    }
+
+    /**
      * Registers professions as they are written in the settings of MCIdentity. Call it from
      * your plugin's {@code onEnable}, on the server thread. A code that already exists is kept
      * and logged, and so is a profession that cannot be read.

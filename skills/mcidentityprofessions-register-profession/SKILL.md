@@ -39,7 +39,7 @@ Not for a server that only wants its own profession: the setting `professions` o
 
    dependencies {
        compileOnly 'io.github.mcoriax:mcidentity-professions-common:0.5.0'
-       compileOnly 'io.github.mcengine:mclibs-bukkit:0.15.0'
+       compileOnly 'io.github.mcengine:mclibs-bukkit:0.18.0'
    }
    ```
 
