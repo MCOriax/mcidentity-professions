@@ -39,7 +39,7 @@ Not for EXP or levels.
    }
 
    dependencies {
-       compileOnly 'io.github.mcoriax:mcidentity-professions-common:0.5.0'
+       compileOnly 'io.github.mcoriax:mcidentity-professions-common:0.6.0'
    }
    ```
 

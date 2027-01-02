@@ -36,10 +36,26 @@ permissions:
   mcoriax.mcidentity.professions.tool.mcidentity_get_profession_usage:
     description: Let the AI read the wear history, which professions are worn most and who wore them.
     default: op
+  mcoriax.mcidentity.professions.tool.mcidentity_create_profession:
+    description: Let the AI create a profession.
+    default: op
+  mcoriax.mcidentity.professions.tool.mcidentity_edit_profession:
+    description: Let the AI change a profession.
+    default: op
+  mcoriax.mcidentity.professions.tool.mcidentity_delete_profession:
+    description: Let the AI delete a profession.
+    default: op
+  mcoriax.mcidentity.professions.tool.mcidentity_read_profession:
+    description: Let the AI read the definitions of the professions in the settings.
+    default: op
   mcoriax.mcidentity.professions.*:
     description: Grants every profession command and every profession
     default: op
     children:
+      mcoriax.mcidentity.professions.tool.mcidentity_create_profession: true
+      mcoriax.mcidentity.professions.tool.mcidentity_edit_profession: true
+      mcoriax.mcidentity.professions.tool.mcidentity_delete_profession: true
+      mcoriax.mcidentity.professions.tool.mcidentity_read_profession: true
       mcoriax.mcidentity.professions.tool.*: true
       mcoriax.mcidentity.professions.tool.mcidentity_set_player_profession: true
       mcoriax.mcidentity.profession.*: true

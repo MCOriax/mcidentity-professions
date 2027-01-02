@@ -90,6 +90,7 @@ public final class MCIdentityProfessionsLifecycle {
         BukkitProfessionToolPort port = new BukkitProfessionToolPort(this);
         AgentServices.register(plugin, List.of(new MyProfessionTool(port), new SetPlayerProfessionTool(port),
             new ProfessionUsageTool(port)));
+        AgentServices.register(plugin, new ProfessionEntries(plugin, provider).tools());
         display = new ProfessionDisplay(provider);
         identity.registerDisplay(display);
         // Last, so an add-on that depends on this plugin finds it ready.

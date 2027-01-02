@@ -32,6 +32,22 @@ final class ProfessionRegistry {
     }
 
     /**
+     * Adds a profession or replaces the one with its code. The base profession stays as it is.
+     * @param profession The profession.
+     */
+    void save(ProfessionDefinition profession) {
+        professions.compute(profession.code(), (code, old) -> old == BASE ? BASE : profession);
+    }
+
+    /**
+     * Removes a profession other than the base one.
+     * @param code The code.
+     */
+    void remove(String code) {
+        professions.computeIfPresent(ProfessionDefinition.normalize(code), (key, old) -> old == BASE ? BASE : null);
+    }
+
+    /**
      * Reports whether a profession exists.
      * @param code The code.
      * @return true when it is registered.

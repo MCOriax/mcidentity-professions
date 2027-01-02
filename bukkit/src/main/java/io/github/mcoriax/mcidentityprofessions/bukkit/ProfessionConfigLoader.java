@@ -24,7 +24,7 @@ final class ProfessionConfigLoader {
      * profession configures an EXP action.
      */
     private static final Set<String> RESERVED_PROFESSION_KEYS = Set.of(
-        "system_code", "display_name", "level", "stats", "stats_random", "skins", "effects");
+        "system_code", "display_name", "exp_actions", "level", "stats", "stats_random", "skins", "effects");
 
     private final MCIdentityProfessionsProvider provider;
     private final Logger logger;
@@ -99,12 +99,16 @@ final class ProfessionConfigLoader {
     }
 
     /**
-     * Reads every key that is not a profession field as an EXP action.
+     * Reads the block {@code exp_actions} and every key that is not a profession field as EXP actions.
      * @param config The profession.
      * @return The rewards by action.
      */
     private static Map<String, Object> readExpActions(ConfigurationSection config) {
         Map<String, Object> actions = new LinkedHashMap<>();
+        ConfigurationSection block = config.getConfigurationSection("exp_actions");
+        if (block != null) {
+            actions.putAll(readExpActions(block));
+        }
         for (String key : config.getKeys(false)) {
             if (!RESERVED_PROFESSION_KEYS.contains(key)) {
                 actions.put(key, config.isConfigurationSection(key)
