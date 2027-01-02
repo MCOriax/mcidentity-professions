@@ -166,7 +166,7 @@ public class MCIdentityProfessionsProvider {
      * @return A future with the code, or empty when none was ever stored.
      */
     public CompletableFuture<Optional<String>> loadActiveProfession(UUID playerUuid) {
-        return database.getActiveProfession(playerUuid);
+        return characters.loadActiveProfession(playerUuid);
     }
 
     /**
@@ -400,7 +400,7 @@ public class MCIdentityProfessionsProvider {
      * @param playerUuid The player's UUID.
      * @return A future with the session.
      */
-    public CompletableFuture<ProfessionSession> loadSession(UUID playerUuid) {
+    public CompletableFuture<Optional<ProfessionSession>> loadSession(UUID playerUuid) {
         return characters.loadSession(playerUuid);
     }
 

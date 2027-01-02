@@ -4,13 +4,13 @@ import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentityprofessions.common.model.ProfessionProgressRecord;
 import org.junit.jupiter.api.BeforeEach;
-import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
+import static org.mockito.ArgumentMatchers.eq;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,7 +32,7 @@ class ExpLedgerTest extends ProviderTestSupport {
     void join() {
         provider.registerProfession(ProfessionDefinition.builder("miner").levels(10, 100).build());
         loadSession("miner", stored);
-        when(mockDatabase.getProgress(playerId, "miner"))
+        when(mockDatabase.getProgress(keyId, "miner"))
             .thenAnswer(call -> CompletableFuture.completedFuture(Optional.of(stored)));
         doAnswer(call -> {
             Optional<ProfessionProgress> expected = call.getArgument(2);
@@ -71,7 +71,7 @@ class ExpLedgerTest extends ProviderTestSupport {
     @Test
     @DisplayName("A change between read and write is read again instead of overwritten")
     void retriesAConflict() {
-        when(mockDatabase.getProgress(playerId, "miner"))
+        when(mockDatabase.getProgress(keyId, "miner"))
             .thenReturn(CompletableFuture.completedFuture(Optional.of(new ProfessionProgressRecord(1, 0))))
             .thenAnswer(call -> CompletableFuture.completedFuture(Optional.of(stored)));
 
@@ -85,7 +85,7 @@ class ExpLedgerTest extends ProviderTestSupport {
     @DisplayName("A failed read writes nothing, and the EXP is stored by the next try")
     void keepsExpThatWasNotStored() {
         CompletableFuture<Optional<ProfessionProgress>> down = CompletableFuture.failedFuture(new IllegalStateException("down"));
-        when(mockDatabase.getProgress(playerId, "miner")).thenReturn(down)
+        when(mockDatabase.getProgress(keyId, "miner")).thenReturn(down)
             .thenAnswer(call -> CompletableFuture.completedFuture(Optional.of(stored)));
 
         assertTrue(provider.addExp(playerId, "miner", 4).isCompletedExceptionally());
@@ -119,18 +119,35 @@ class ExpLedgerTest extends ProviderTestSupport {
     @Test
     @DisplayName("Gains made while a write waits are stored together")
     void gainsAreStoredTogether() {
-        CompletableFuture<Boolean> slow = new CompletableFuture<>();
-        when(mockDatabase.recordWear(any(), any(), any())).thenReturn(slow);
-        provider.recordWear(playerId, "miner", WearCause.SELF);
+        CompletableFuture<Void> slow = new CompletableFuture<>();
+        when(mockDatabase.setActiveProfession(keyId, "miner")).thenReturn(slow);
+        provider.setActiveProfession(playerId, "miner");
 
         for (int i = 0; i < 5; i++) {
             provider.addExp(playerId, "miner", 1);
         }
         assertProgress(shown(), 1, 95);
-        slow.complete(true);
+        slow.complete(null);
 
         assertProgress(stored, 1, 95);
         verify(mockDatabase).replaceProgress(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Stat points of a key that was taken off wait for that key")
+    void pointsWaitForTheirKey() {
+        CompletableFuture<Boolean> slow = new CompletableFuture<>();
+        doAnswer(call -> slow).when(mockDatabase).replaceProgress(any(), any(), any(), any());
+        provider.addExp(playerId, "miner", 10);
+        provider.removeSession(playerId);
+        slow.complete(true);
+
+        verify(server, never()).giveStatPoints(any(), anyInt());
+
+        loadSession("miner", stored);
+        provider.retryExp();
+
+        verify(server).giveStatPoints(eq(playerId), anyInt());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentityprofessions.bukkit;
 
+import io.github.mcoriax.mcidentityprofessions.bukkit.listeners.IdentityKeyListener;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
@@ -124,10 +125,10 @@ public final class MCIdentityProfessionsLifecycle {
     /** Takes the provider of MCIdentity, which this plugin needs for stats and the display. */
     private MCIdentityProvider loadIdentity() {
         try {
-            // Added in MCIdentity 9.0.0, the first version without professions of its own.
-            Class.forName("io.github.mcoriax.mcidentity.api.display.IdentityDisplay");
+            // Added in MCIdentity 10.0.0, the first version with identity keys.
+            Class.forName("io.github.mcoriax.mcidentity.api.model.KeyCause");
         } catch (ClassNotFoundException e) {
-            plugin.getLogger().severe("MCIdentity 9.0.0 or newer is needed. Disabling...");
+            plugin.getLogger().severe("MCIdentity 10.0.0 or newer is needed. Disabling...");
             return null;
         }
         MCIdentityProvider loaded = plugin.getServer().getServicesManager().load(MCIdentityProvider.class);
@@ -188,6 +189,7 @@ public final class MCIdentityProfessionsLifecycle {
 
     private void registerListeners() {
         register(new ProfessionListener(this));
+        register(new IdentityKeyListener(this));
         register(new PlacedBlockListener());
         ExpListeners.create(this).forEach(this::register);
     }

@@ -1,6 +1,7 @@
 package io.github.mcoriax.mcidentityprofessions.common;
 
 
+import java.util.Optional;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -64,4 +65,10 @@ public interface ProfessionServer {
      * @return A future that completes once they are stored, and fails when they were not.
      */
     CompletableFuture<Void> giveStatPoints(UUID playerUuid, int points);
+
+    /**
+     * @param playerUuid The player's UUID.
+     * @return A future with the identity key the player wears, or empty. Professions and levels belong to it.
+     */
+    CompletableFuture<Optional<UUID>> wornKey(UUID playerUuid);
 }

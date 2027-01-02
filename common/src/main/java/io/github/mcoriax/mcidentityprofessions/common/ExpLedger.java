@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentityprofessions.common;
 
+import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionSession;
 import io.github.mcoriax.mcidentityprofessions.api.db.IMCIdentityProfessionsDB;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
@@ -35,7 +36,7 @@ final class ExpLedger {
     private final Map<Account, Integer> waiting = new HashMap<>();
 
     /** Stat points of stored levels that are not stored yet. */
-    private final Map<UUID, Integer> owedPoints = new ConcurrentHashMap<>();
+    private final Map<Owed, Integer> owedPoints = new ConcurrentHashMap<>();
 
     /** The writes that wait for their turn. They take every gain made until then. */
     private final Map<Account, CompletableFuture<Void>> queued = new ConcurrentHashMap<>();
@@ -47,7 +48,10 @@ final class ExpLedger {
         this.server = server;
     }
 
-    private record Account(UUID playerUuid, String professionCode) {
+    private record Owed(UUID playerUuid, UUID keyUuid) {
+    }
+
+    private record Account(UUID playerUuid, UUID keyUuid, String professionCode) {
     }
 
     /**
@@ -58,7 +62,12 @@ final class ExpLedger {
      * @return A future that completes once it is stored.
      */
     CompletableFuture<Void> add(UUID playerUuid, String professionCode, int exp) {
-        Account account = new Account(playerUuid, ProfessionDefinition.normalize(professionCode));
+        ProfessionSession session = sessions.get(playerUuid).orElse(null);
+        if (session == null) {
+            // Without a key there is nothing that could hold the EXP.
+            return CompletableFuture.completedFuture(null);
+        }
+        Account account = new Account(playerUuid, session.keyUuid(), ProfessionDefinition.normalize(professionCode));
         synchronized (this) {
             waiting.merge(account, exp, ExpLedger::saturatedSum);
             show(account, null, exp);
@@ -66,20 +75,19 @@ final class ExpLedger {
         return store(account);
     }
 
-    /** Tries again to store what a failure left behind. */
     void retry() {
         List<Account> left;
         synchronized (this) {
             left = List.copyOf(waiting.keySet());
         }
         left.forEach(this::store);
-        owedPoints.keySet().forEach(playerUuid -> store(new Account(playerUuid, BaseProfession.CODE)));
+        owedPoints.keySet().forEach(this::payPoints);
     }
 
     /** {@return how many players have EXP or stat points that are not stored} */
     synchronized long unstored() {
         return Stream.concat(waiting.keySet().stream().map(Account::playerUuid),
-            owedPoints.keySet().stream()).distinct().count();
+            owedPoints.keySet().stream().map(Owed::playerUuid)).distinct().count();
     }
 
     private CompletableFuture<Void> store(Account account) {
@@ -88,9 +96,9 @@ final class ExpLedger {
         if (earlier != null) {
             return earlier;
         }
-        database.inOneTurn(account.playerUuid(), db -> {
+        database.inOneTurn(account.keyUuid(), db -> {
             queued.remove(account);
-            return addWaiting(db, account).thenCompose(done -> payPoints(account.playerUuid()));
+            return addWaiting(db, account).thenCompose(done -> payPoints(new Owed(account.playerUuid(), account.keyUuid())));
         }).whenComplete((done, error) -> {
             if (error == null) {
                 own.complete(null);
@@ -121,13 +129,13 @@ final class ExpLedger {
     }
 
     private CompletableFuture<Void> attempt(IMCIdentityProfessionsDB db, Account account, int gained, int attempts) {
-        return db.getProgress(account.playerUuid(), account.professionCode()).thenCompose(stored -> {
+        return db.getProgress(account.keyUuid(), account.professionCode()).thenCompose(stored -> {
             ProfessionProgress before = stored.orElseGet(ProfessionProgressRecord::starting);
             ProfessionProgressRecord after = advance(before, gained, professions.get(account.professionCode()));
             if (stored.isPresent() && after.level() == before.getLevel() && after.exp() == before.getExp()) {
                 return CompletableFuture.completedFuture(null);
             }
-            return db.replaceProgress(account.playerUuid(), account.professionCode(), stored, after).thenCompose(replaced -> {
+            return db.replaceProgress(account.keyUuid(), account.professionCode(), stored, after).thenCompose(replaced -> {
                 if (replaced) {
                     stored(account, before.getLevel(), after);
                     return CompletableFuture.completedFuture(null);
@@ -144,26 +152,31 @@ final class ExpLedger {
         }
         int levels = after.level() - levelBefore;
         if (levels > 0) {
-            owedPoints.merge(account.playerUuid(), levels * BaseProfession.STAT_POINTS_PER_LEVEL, ExpLedger::saturatedSum);
+            owedPoints.merge(new Owed(account.playerUuid(), account.keyUuid()), levels * BaseProfession.STAT_POINTS_PER_LEVEL, ExpLedger::saturatedSum);
             server.levelChanged(account.playerUuid(), account.professionCode(), levelBefore, after.level());
         }
     }
 
-    private CompletableFuture<Void> payPoints(UUID playerUuid) {
-        Integer points = owedPoints.remove(playerUuid);
+    /** Stat points go to the worn key, so those of another key wait until it is worn again. */
+    private CompletableFuture<Void> payPoints(Owed owed) {
+        if (sessions.get(owed.playerUuid()).filter(session -> session.keyUuid().equals(owed.keyUuid())).isEmpty()) {
+            return CompletableFuture.completedFuture(null);
+        }
+        Integer points = owedPoints.remove(owed);
         if (points == null) {
             return CompletableFuture.completedFuture(null);
         }
-        return server.giveStatPoints(playerUuid, points).whenComplete((done, error) -> {
+        return server.giveStatPoints(owed.playerUuid(), points).whenComplete((done, error) -> {
             if (error != null) {
-                owedPoints.merge(playerUuid, points, ExpLedger::saturatedSum);
+                owedPoints.merge(owed, points, ExpLedger::saturatedSum);
             }
         });
     }
 
     /** Shows an online player who wears the profession the progress, null for what they have, with a gain on top. */
     private void show(Account account, ProfessionProgress progress, int gained) {
-        sessions.update(account.playerUuid(), session -> session.professionCode().equals(account.professionCode())
+        sessions.update(account.playerUuid(), session -> session.keyUuid().equals(account.keyUuid())
+            && session.professionCode().equals(account.professionCode())
             ? session.withProgress(advance(Optional.ofNullable(progress).orElse(session.progress()), gained,
                 professions.get(account.professionCode())))
             : session);

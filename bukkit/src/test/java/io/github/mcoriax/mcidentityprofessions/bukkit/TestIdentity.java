@@ -24,8 +24,9 @@ import static org.mockito.Mockito.when;
 public final class TestIdentity {
 
     public final IMCIdentityProfessionsDB database = mock(IMCIdentityProfessionsDB.class);
+    public final ProfessionServer server = mock(ProfessionServer.class);
     public final MCIdentityProfessionsProvider provider =
-        new MCIdentityProfessionsProvider(database, mock(ProfessionServer.class), Logger.getAnonymousLogger(),
+        new MCIdentityProfessionsProvider(database, server, Logger.getAnonymousLogger(),
             new AgentAccess(new AgentsSettings(null, null), Optional::empty));
 
     private ProfessionProgress progress;
@@ -40,7 +41,9 @@ public final class TestIdentity {
     }
 
     public void join(UUID playerUuid, String professionCode, int level, int exp) {
-        when(database.getActiveProfession(playerUuid)).thenReturn(CompletableFuture.completedFuture(Optional.of(professionCode)));
+        UUID keyUuid = UUID.randomUUID();
+        when(server.wornKey(playerUuid)).thenReturn(CompletableFuture.completedFuture(Optional.of(keyUuid)));
+        when(database.getActiveProfession(keyUuid)).thenReturn(CompletableFuture.completedFuture(Optional.of(professionCode)));
         this.progress = new ProfessionProgressRecord(level, exp);
         provider.loadSession(playerUuid).join();
     }

@@ -83,7 +83,7 @@ class ProfessionEffectsTest {
     }
 
     private void wear(String code, int level) {
-        effects.start(new ProfessionSession(playerUuid, code, new ProfessionProgressRecord(level, 0)));
+        effects.start(new ProfessionSession(playerUuid, UUID.randomUUID(), code, new ProfessionProgressRecord(level, 0)));
     }
 
     @Test

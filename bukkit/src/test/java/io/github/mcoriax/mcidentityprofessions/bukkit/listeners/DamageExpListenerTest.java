@@ -30,7 +30,7 @@ class DamageExpListenerTest {
         when(stats.getHealth()).thenReturn(100);
         when(player.getUniqueId()).thenReturn(playerUuid);
         when(identity.getSession(playerUuid))
-            .thenReturn(Optional.of(new IdentitySession(playerUuid, stats, 30, 100, 20)));
+            .thenReturn(Optional.of(new IdentitySession(playerUuid, UUID.randomUUID(), stats, 30, 100, 20)));
         EntityDamageEvent event = mock(EntityDamageEvent.class);
         when(event.getEntity()).thenReturn(player);
         when(event.getCause()).thenReturn(EntityDamageEvent.DamageCause.FALL);

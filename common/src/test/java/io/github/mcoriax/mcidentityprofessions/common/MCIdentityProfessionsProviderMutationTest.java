@@ -39,12 +39,12 @@ class MCIdentityProfessionsProviderMutationTest extends ProviderTestSupport {
     void testSetActiveProfession() {
         cacheSession("player");
         when(mockDatabase.setActiveProfession(any(), anyString())).thenReturn(CompletableFuture.completedFuture(null));
-        when(mockDatabase.getProgress(playerId, "miner"))
+        when(mockDatabase.getProgress(keyId, "miner"))
             .thenReturn(CompletableFuture.completedFuture(Optional.of(new ProfessionProgressRecord(5, 10))));
 
         provider.setActiveProfession(playerId, "Miner").join();
 
-        verify(mockDatabase).setActiveProfession(playerId, "miner");
+        verify(mockDatabase).setActiveProfession(keyId, "miner");
         ProfessionSession session = provider.getSession(playerId).orElseThrow();
         assertEquals("miner", session.professionCode());
         assertEquals(5, session.progress().getLevel());
@@ -74,7 +74,7 @@ class MCIdentityProfessionsProviderMutationTest extends ProviderTestSupport {
 
         provider.clearActiveProfession(playerId).join();
 
-        verify(mockDatabase).setActiveProfession(playerId, BaseProfession.CODE);
+        verify(mockDatabase).setActiveProfession(keyId, BaseProfession.CODE);
     }
 
     @Test
@@ -86,7 +86,7 @@ class MCIdentityProfessionsProviderMutationTest extends ProviderTestSupport {
 
         provider.updateProgress(playerId, "miner", progress).join();
 
-        verify(mockDatabase).updateProgress(playerId, "miner", progress);
+        verify(mockDatabase).updateProgress(keyId, "miner", progress);
         assertEquals(8, provider.getSession(playerId).orElseThrow().progress().getLevel());
     }
 
