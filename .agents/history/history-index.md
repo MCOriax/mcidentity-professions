@@ -3,9 +3,10 @@ name: History Index
 description: Reverse-chronological index of change records.
 tags:
   - agents/history
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # History Index
 
+- 2027-01-02: [[2027-01-02-set-profession|Set a Player's Profession]]
 - 2026-12-29: [[2026-12-29-split-from-mcidentity|Split From MCIdentity]]
