@@ -1,10 +1,13 @@
 package io.github.mcoriax.mcidentityprofessions.api.db;
 
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
 import io.github.mcoriax.mcidentityprofessions.api.model.Profession;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
+import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionWear;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearTotal;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -96,13 +99,37 @@ public interface IMCIdentityProfessionsDB {
     CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode);
 
     /**
-     * Appends an entry to the profession audit log.
+     * Records what a player wears now: the open wear of another profession is ended and one of this
+     * profession is started. Nothing changes when it is already the open one.
      * @param playerUuid The player's UUID.
-     * @param professionCode The profession put on or taken off.
-     * @param actionType What happened.
-     * @return A future that completes once the entry is written.
+     * @param professionCode The profession now worn; null for none.
+     * @param cause Why.
+     * @return A future with true when something changed.
      */
-    CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType);
+    CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause);
+
+    /**
+     * Adds online time to what the player wears; nothing when they wear none.
+     * @param playerUuid The player's UUID.
+     * @param seconds The time to add.
+     * @return A future that completes once it is stored.
+     */
+    CompletableFuture<Void> addWornTime(UUID playerUuid, long seconds);
+
+    /**
+     * Totals per profession, the most played first.
+     * @param playerUuid Only this player's wears; null for all players.
+     * @return The totals.
+     */
+    CompletableFuture<List<WearTotal>> getWearTotals(UUID playerUuid);
+
+    /**
+     * The newest wears of a profession.
+     * @param professionCode The profession.
+     * @param limit The most to return.
+     * @return The wears, newest first.
+     */
+    CompletableFuture<List<ProfessionWear>> getWears(String professionCode, int limit);
 
 
 

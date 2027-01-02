@@ -1,12 +1,17 @@
 package io.github.mcoriax.mcidentityprofessions.common.central;
 
+import com.google.gson.JsonParser;
+import java.nio.charset.StandardCharsets;
+import java.net.URLEncoder;
+import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionWear;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearTotal;
 import io.github.mcoriax.mcidentity.common.central.CentralStorageClient;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.mcengine.mclibs.common.central.CentralServerException;
 import io.github.mcengine.mclibs.common.http.RestClient;
 import io.github.mcoriax.mcidentityprofessions.api.db.IMCIdentityProfessionsDB;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
 import io.github.mcoriax.mcidentityprofessions.api.model.Profession;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentityprofessions.common.model.ConfiguredProfession;
@@ -37,6 +42,7 @@ public class ProfessionCentralServer implements IMCIdentityProfessionsDB {
      * Base path of every player resource.
      */
     private static final String PATH_PLAYERS = "/v1/players/";
+    private static final String PATH_WEARS = "/v1/profession-wears";
 
     /**
      * The stats resource below a player.
@@ -147,12 +153,36 @@ public class ProfessionCentralServer implements IMCIdentityProfessionsDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
+    public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
         JsonObject body = new JsonObject();
         body.addProperty("playerUuid", playerUuid.toString());
         body.addProperty("professionCode", professionCode);
-        body.addProperty("actionType", actionType.name());
-        return http.write("POST", "/v1/profession-logs", body);
+        body.addProperty("cause", cause.name());
+        return change("POST", PATH_WEARS, body).thenApply(answer -> answer.isPresent()
+            && JsonParser.parseString(answer.get()).getAsJsonObject().get("changed").getAsBoolean());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Void> addWornTime(UUID playerUuid, long seconds) {
+        JsonObject body = new JsonObject();
+        body.addProperty("playerUuid", playerUuid.toString());
+        body.addProperty("seconds", seconds);
+        return http.write("POST", PATH_WEARS + "/time", body);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<List<WearTotal>> getWearTotals(UUID playerUuid) {
+        String query = playerUuid == null ? "" : "?player=" + playerUuid;
+        return http.readOrThrow(PATH_WEARS + "/totals" + query, List.of(), json -> WearJson.totals(json));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<List<ProfessionWear>> getWears(String professionCode, int limit) {
+        String query = "?profession=" + URLEncoder.encode(professionCode, StandardCharsets.UTF_8) + "&limit=" + limit;
+        return http.readOrThrow(PATH_WEARS + query, List.of(), json -> WearJson.wears(json));
     }
 
 

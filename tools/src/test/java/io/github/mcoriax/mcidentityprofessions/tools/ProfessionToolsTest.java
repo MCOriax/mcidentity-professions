@@ -30,6 +30,11 @@ class ProfessionToolsTest {
      * A port with one online player, recording every UUID it is asked about.
      */
     private static class FakePort implements ProfessionToolPort {
+
+        @Override
+        public CompletableFuture<String> usage(String playerName, String professionCode) {
+            return CompletableFuture.completedFuture(playerName + "/" + professionCode);
+        }
         private final List<UUID> lookups = new ArrayList<>();
         private final Optional<ProfessionSnapshot> identity;
 

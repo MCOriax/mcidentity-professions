@@ -23,6 +23,7 @@ public final class OnPlayerQuit {
     public static void execute(MCIdentityProfessionsLifecycle lifecycle, PlayerQuitEvent event) {
         UUID playerUuid = event.getPlayer().getUniqueId();
         lifecycle.passiveExp().flush(playerUuid);
+        lifecycle.wearClock().stop(playerUuid);
         lifecycle.provider().stopEffects(playerUuid);
         lifecycle.provider().removeSession(playerUuid);
     }

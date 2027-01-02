@@ -7,4 +7,5 @@ description: Released versions, newest first.
 
 | Version | Summary |
 |---|---|
+| [`0/4/0`](0/4/0/CHANGELOG.md) | Wear history, play time, wearers per profession. |
 | [`0/1/0`](0/1/0/CHANGELOG.md) | Professions as their own add-on. |

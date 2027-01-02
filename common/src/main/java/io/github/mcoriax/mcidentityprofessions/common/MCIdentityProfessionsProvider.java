@@ -1,12 +1,14 @@
 package io.github.mcoriax.mcidentityprofessions.common;
 
+import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionWear;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearCause;
+import io.github.mcoriax.mcidentityprofessions.api.model.WearTotal;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.common.log.PluginLog;
 import io.github.mcoriax.mcidentityprofessions.api.db.IMCIdentityProfessionsDB;
 import io.github.mcoriax.mcidentityprofessions.api.effect.ProfessionEffect;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionSession;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
@@ -189,14 +191,44 @@ public class MCIdentityProfessionsProvider {
     }
 
     /**
-     * Writes an entry in the profession log.
+     * Records what a player wears now, for the wear history and play time. The plugin calls it for
+     * every change it makes; call it only after changing the profession yourself.
      * @param playerUuid The player's UUID.
-     * @param professionCode The profession put on or taken off.
-     * @param actionType What happened.
-     * @return A future that completes once the entry is stored.
+     * @param professionCode The profession now worn; the base profession or null for none.
+     * @param cause Why.
+     * @return A future with true when something changed.
      */
-    public CompletableFuture<Void> logAction(UUID playerUuid, String professionCode, ActionType actionType) {
-        return characters.logAction(playerUuid, professionCode, actionType);
+    public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
+        return characters.recordWear(playerUuid, professionCode, cause);
+    }
+
+    /**
+     * Adds online time to what the player wears.
+     * @param playerUuid The player's UUID.
+     * @param seconds The time to add.
+     * @return A future that completes once it is stored.
+     */
+    public CompletableFuture<Void> addWornTime(UUID playerUuid, long seconds) {
+        return characters.addWornTime(playerUuid, seconds);
+    }
+
+    /**
+     * Totals per profession, the most played first.
+     * @param playerUuid Only this player's wears; null for all players.
+     * @return The totals.
+     */
+    public CompletableFuture<List<WearTotal>> getWearTotals(UUID playerUuid) {
+        return characters.getWearTotals(playerUuid);
+    }
+
+    /**
+     * The newest wears of a profession.
+     * @param professionCode The profession.
+     * @param limit The most to return.
+     * @return The wears, newest first.
+     */
+    public CompletableFuture<List<ProfessionWear>> getWears(String professionCode, int limit) {
+        return characters.getWears(professionCode, limit);
     }
 
     // --- Session and progress ---

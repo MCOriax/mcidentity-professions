@@ -31,7 +31,8 @@ class PermissionsTest {
     /**
      * The nodes that must default to operators only.
      */
-    private static final Set<String> OPERATOR_NODES = Set.of(Permissions.ALL, Permissions.VERSION, Permissions.SET);
+    private static final Set<String> OPERATOR_NODES = Set.of(Permissions.ALL, Permissions.VERSION, Permissions.SET,
+        Permissions.USAGE, Permissions.WEARERS);
 
     /**
      * Reads the {@code permissions} section of {@code plugin.yml}.

@@ -8,6 +8,8 @@
 | `/profession wear <profession>` | Wears a profession | `wear` | everyone |
 | `/profession unwear` | Back to the base `player` profession | `unwear` | everyone |
 | `/profession set <player> <profession>` | Sets the profession of an online player, also from the console. No wearing permission or cooldown applies | `set` | OP |
+| `/profession usage [player]` | Professions worn most, by online play time, of one player or of all | `usage` | OP |
+| `/profession wearers <profession>` | How many players wore it, and the last 10 times with start, end and why | `wearers` | OP |
 | `/profession version check` | Looks for a newer version | `version` | OP |
 | `/profession ask <text>`, `/profession chat` | Asks the AI, needs MCAgentsChat | `ask`, `chat` | everyone |
 | `/profession log` | Event and audit log | `log` | OP |

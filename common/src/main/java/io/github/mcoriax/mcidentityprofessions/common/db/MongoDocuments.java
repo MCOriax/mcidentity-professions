@@ -1,7 +1,6 @@
 package io.github.mcoriax.mcidentityprofessions.common.db;
 
 import com.mongodb.client.model.Filters;
-import io.github.mcoriax.mcidentityprofessions.api.model.ActionType;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionProgress;
 import io.github.mcoriax.mcidentityprofessions.common.model.ProfessionProgressRecord;
 import org.bson.Document;
@@ -25,7 +24,7 @@ final class MongoDocuments {
 
     static final String COLLECTION_PROGRESS = "player_profession_progress";
 
-    static final String COLLECTION_LOGS = "profession_logs";
+    static final String COLLECTION_WEARS = "profession_wears";
 
     static final String FIELD_ID = "_id";
 
@@ -73,10 +72,4 @@ final class MongoDocuments {
         return new Document(FIELD_ACTIVE_PROFESSION, professionCode).append("equipped_at", new Date());
     }
 
-    static Document logEntry(UUID playerUuid, String professionCode, ActionType actionType) {
-        return new Document(FIELD_PLAYER_UUID, playerUuid.toString())
-            .append(FIELD_PROFESSION_CODE, professionCode)
-            .append("action_type", actionType.name())
-            .append("action_time", new Date());
-    }
 }
