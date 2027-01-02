@@ -46,6 +46,9 @@ public final class Permissions {
     /** Take it off. */
     public static final String UNWEAR = ROOT + ".command.unwear";
 
+    /** Set the profession of a player. */
+    public static final String SET = ROOT + ".command.set";
+
     /** Check for a newer version. */
     public static final String VERSION = ROOT + ".command.version";
 
@@ -67,6 +70,7 @@ public final class Permissions {
         nodes.put("check", CHECK);
         nodes.put("wear", WEAR);
         nodes.put("unwear", UNWEAR);
+        nodes.put("set", SET);
         return Collections.unmodifiableMap(nodes);
     }
 

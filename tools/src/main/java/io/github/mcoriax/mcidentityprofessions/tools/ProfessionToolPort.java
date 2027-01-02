@@ -26,4 +26,12 @@ public interface ProfessionToolPort {
      * @return A future holding the snapshot, or empty when the player's data is not loaded.
      */
     CompletableFuture<Optional<ProfessionSnapshot>> activeIdentity(UUID playerUuid);
+
+    /**
+     * Sets the profession an online player wears.
+     * @param playerName The player's name.
+     * @param professionCode The profession's code.
+     * @return The answer for whoever asked; a refusal starts with {@code Error:}.
+     */
+    CompletableFuture<String> setProfession(String playerName, String professionCode);
 }

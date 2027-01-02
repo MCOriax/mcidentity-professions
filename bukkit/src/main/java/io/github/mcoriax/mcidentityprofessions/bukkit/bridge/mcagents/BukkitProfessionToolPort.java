@@ -1,6 +1,8 @@
 package io.github.mcoriax.mcidentityprofessions.bukkit.bridge.mcagents;
 
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionSession;
+import io.github.mcoriax.mcidentityprofessions.bukkit.MCIdentityProfessionsLifecycle;
+import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionWearing;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionDefinition;
 import io.github.mcoriax.mcidentityprofessions.common.BaseProfession;
 import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvider;
@@ -24,6 +26,8 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class BukkitProfessionToolPort implements ProfessionToolPort {
 
+    private final MCIdentityProfessionsLifecycle lifecycle;
+
     /**
      * The owning plugin; the port answers nothing once it is disabled.
      */
@@ -36,12 +40,18 @@ public final class BukkitProfessionToolPort implements ProfessionToolPort {
 
     /**
      * Creates the port.
-     * @param plugin The owning plugin.
-     * @param provider The provider.
+     * @param lifecycle The services of the running plugin.
      */
-    public BukkitProfessionToolPort(Plugin plugin, MCIdentityProfessionsProvider provider) {
-        this.plugin = plugin;
-        this.provider = provider;
+    public BukkitProfessionToolPort(MCIdentityProfessionsLifecycle lifecycle) {
+        this.lifecycle = lifecycle;
+        this.plugin = lifecycle.plugin();
+        this.provider = lifecycle.provider();
+    }
+
+    @Override
+    public CompletableFuture<String> setProfession(String playerName, String professionCode) {
+        return plugin.isEnabled() ? ProfessionWearing.set(lifecycle, playerName, professionCode)
+            : CompletableFuture.completedFuture("Error: MCIdentityProfessions is not running.");
     }
 
     @Override

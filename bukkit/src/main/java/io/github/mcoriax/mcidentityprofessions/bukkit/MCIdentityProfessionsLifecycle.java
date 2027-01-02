@@ -25,6 +25,7 @@ import io.github.mcoriax.mcidentityprofessions.bukkit.util.PassiveExpService;
 import io.github.mcoriax.mcidentityprofessions.bukkit.display.ProfessionDisplay;
 import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvider;
 import io.github.mcoriax.mcidentityprofessions.tools.MyProfessionTool;
+import io.github.mcoriax.mcidentityprofessions.tools.SetPlayerProfessionTool;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
@@ -80,8 +81,8 @@ public final class MCIdentityProfessionsLifecycle {
         passiveExp.start();
         registerCommand();
         registerListeners();
-        BukkitProfessionToolPort port = new BukkitProfessionToolPort(plugin, provider);
-        AgentServices.register(plugin, List.of(new MyProfessionTool(port)));
+        BukkitProfessionToolPort port = new BukkitProfessionToolPort(this);
+        AgentServices.register(plugin, List.of(new MyProfessionTool(port), new SetPlayerProfessionTool(port)));
         display = new ProfessionDisplay(provider);
         identity.registerDisplay(display);
         // Last, so an add-on that depends on this plugin finds it ready.

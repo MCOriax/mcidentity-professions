@@ -18,8 +18,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The {@code /profession} command: the profession menu, help, check, and wearing
- * or unwearing a profession.
+ * The {@code /profession} command: the profession menu, help, check, wearing
+ * or unwearing a profession, and setting the profession of a player.
  */
 public class ProfessionCommand implements CommandExecutor {
 
@@ -46,6 +46,11 @@ public class ProfessionCommand implements CommandExecutor {
      */
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("set")) {
+            handleSet(sender, args);
+            return true;
+        }
+
         if (!(sender instanceof Player player)) {
             sender.sendMessage(ChatColor.RED + "This command can only be used by players.");
             return true;
@@ -111,6 +116,30 @@ public class ProfessionCommand implements CommandExecutor {
             return;
         }
         ProfessionWearing.wear(lifecycle, player, args[1], false);
+    }
+
+    /**
+     * Handles {@code /profession set <player> <profession>}, which the console may run too.
+     * @param sender Who issued the command.
+     * @param args The command arguments.
+     */
+    private void handleSet(CommandSender sender, String[] args) {
+        if (!permitted(sender, Permissions.SET)) {
+            return;
+        }
+        if (args.length < 3) {
+            sender.sendMessage(ChatColor.RED + "Usage: /profession set <player> <profession>");
+            return;
+        }
+        ProfessionWearing.set(lifecycle, args[1], args[2]).thenAccept(answer -> {
+            String text = answer.startsWith("Error: ")
+                    ? ChatColor.RED + answer.substring(7) : ChatColor.GREEN + answer;
+            if (sender instanceof Player player) {
+                lifecycle.scheduler().runForEntity(player, () -> player.sendMessage(text));
+            } else {
+                sender.sendMessage(text);
+            }
+        });
     }
 
     /**
