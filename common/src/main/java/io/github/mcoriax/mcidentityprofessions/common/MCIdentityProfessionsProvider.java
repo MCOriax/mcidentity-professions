@@ -191,6 +191,25 @@ public class MCIdentityProfessionsProvider {
     }
 
     /**
+     * Whether a player who dies loses this profession.
+     * @param professionCode The profession.
+     * @return A future with the stored value; false for an unknown profession.
+     */
+    public CompletableFuture<Boolean> isDropOnDeath(String professionCode) {
+        return characters.isDropOnDeath(professionCode);
+    }
+
+    /**
+     * Sets whether a player who dies loses this profession.
+     * @param professionCode The profession.
+     * @param dropOnDeath The new value.
+     * @return A future with false when no such profession is stored.
+     */
+    public CompletableFuture<Boolean> setDropOnDeath(String professionCode, boolean dropOnDeath) {
+        return characters.setDropOnDeath(professionCode, dropOnDeath);
+    }
+
+    /**
      * Records what a player wears now, for the wear history and play time. The plugin calls it for
      * every change it makes; call it only after changing the profession yourself.
      * @param playerUuid The player's UUID.

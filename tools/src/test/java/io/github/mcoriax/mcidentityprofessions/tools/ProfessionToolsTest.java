@@ -32,6 +32,11 @@ class ProfessionToolsTest {
     private static class FakePort implements ProfessionToolPort {
 
         @Override
+        public CompletableFuture<String> dropOnDeath(String professionCode, String value) {
+            return CompletableFuture.completedFuture(professionCode + "=" + value);
+        }
+
+        @Override
         public CompletableFuture<String> usage(String playerName, String professionCode) {
             return CompletableFuture.completedFuture(playerName + "/" + professionCode);
         }

@@ -35,6 +35,10 @@ final class ProfessionLogEntries {
                 ? LogDraft.activity("profession.wear").player((UUID) arguments[0])
                     .with("profession", arguments[1]).with("cause", arguments[2])
                 : null;
+            case "setDropOnDeath" -> Boolean.TRUE.equals(answer)
+                ? LogDraft.audit("profession.drop_on_death_changed").with("profession", arguments[0])
+                    .with("drop_on_death", arguments[1])
+                : null;
             default -> null;
         };
     }

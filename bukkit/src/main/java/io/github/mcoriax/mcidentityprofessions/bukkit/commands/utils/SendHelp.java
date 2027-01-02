@@ -21,6 +21,7 @@ public class SendHelp {
         sendIfPermitted(player, Permissions.SET, helpLine("/profession set <player> <profession>", "Set the profession of a player."));
         sendIfPermitted(player, Permissions.USAGE, helpLine("/profession usage [player]", "Professions worn most, with play time."));
         sendIfPermitted(player, Permissions.WEARERS, helpLine("/profession wearers <profession>", "Who has worn a profession."));
+        sendIfPermitted(player, Permissions.DROP_ON_DEATH, helpLine("/profession dropondeath <profession> [true|false]", "Whether death takes a profession off."));
         sendIfPermitted(player, Permissions.VERSION, helpLine("/profession version check", "Check for a newer version."));
     }
 

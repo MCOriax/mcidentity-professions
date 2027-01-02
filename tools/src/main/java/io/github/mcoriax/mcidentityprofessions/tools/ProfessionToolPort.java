@@ -33,6 +33,9 @@ public interface ProfessionToolPort {
      * @param professionCode The profession's code.
      * @return The answer for whoever asked; a refusal starts with {@code Error:}.
      */
+    /** Sets whether death takes the profession off; an empty value reads it. */
+    CompletableFuture<String> dropOnDeath(String professionCode, String value);
+
     CompletableFuture<String> setProfession(String playerName, String professionCode);
 
     /** The wearers of the profession when one is given, else the professions worn most by the player or by all. */

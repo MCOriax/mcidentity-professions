@@ -27,6 +27,7 @@ import io.github.mcoriax.mcidentityprofessions.common.MCIdentityProfessionsProvi
 import io.github.mcoriax.mcidentityprofessions.tools.MyProfessionTool;
 import io.github.mcoriax.mcidentityprofessions.tools.SetPlayerProfessionTool;
 import io.github.mcoriax.mcidentityprofessions.tools.ProfessionUsageTool;
+import io.github.mcoriax.mcidentityprofessions.tools.ProfessionDropOnDeathTool;
 import io.github.mcoriax.mcidentityprofessions.bukkit.profession.WearClock;
 import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import org.bukkit.command.PluginCommand;
@@ -88,7 +89,8 @@ public final class MCIdentityProfessionsLifecycle {
         registerListeners();
         BukkitProfessionToolPort port = new BukkitProfessionToolPort(this);
         AgentServices.register(plugin, List.of(new MyProfessionTool(port), new SetPlayerProfessionTool(port),
-            new ProfessionUsageTool(port)));
+            new ProfessionUsageTool(port),
+            new ProfessionDropOnDeathTool(port)));
         display = new ProfessionDisplay(provider);
         identity.registerDisplay(display);
         // Last, so an add-on that depends on this plugin finds it ready.

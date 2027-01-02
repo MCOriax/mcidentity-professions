@@ -73,6 +73,16 @@ final class OrderedPlayerDB implements IMCIdentityProfessionsDB {
     }
 
     @Override
+    public CompletableFuture<Boolean> isDropOnDeath(String professionCode) {
+        return database.isDropOnDeath(professionCode);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> setDropOnDeath(String professionCode, boolean dropOnDeath) {
+        return database.setDropOnDeath(professionCode, dropOnDeath);
+    }
+
+    @Override
     public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
         return queue.run(playerUuid, () -> database.recordWear(playerUuid, professionCode, cause));
     }

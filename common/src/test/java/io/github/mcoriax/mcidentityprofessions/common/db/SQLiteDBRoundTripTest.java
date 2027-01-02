@@ -124,6 +124,17 @@ class SQLiteDBRoundTripTest {
     }
 
     @Test
+    @DisplayName("drop_on_death is false until set")
+    void dropOnDeath() {
+        db.createProfession("miner", "Miner").join();
+        assertFalse(db.isDropOnDeath("miner").join());
+        assertTrue(db.setDropOnDeath("miner", true).join());
+        db.createProfession("miner", "Miner").join();
+        assertTrue(db.isDropOnDeath("miner").join());
+        assertFalse(db.setDropOnDeath("nobody", true).join());
+    }
+
+    @Test
     @DisplayName("A wear is ended by the next one and counts only the time added to it")
     void wearHistory() {
         assertTrue(db.recordWear(playerId, "miner", WearCause.SELF).join());

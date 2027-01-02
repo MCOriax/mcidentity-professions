@@ -67,6 +67,13 @@ public class ProfessionTabCompleter implements TabCompleter {
             return startingWith(provider.getProfessions().stream().map(ProfessionDefinition::code).sorted()
                     .collect(Collectors.toList()), args[1]);
         }
+        if (args[0].equalsIgnoreCase("dropondeath")) {
+            if (args.length == 2) {
+                return startingWith(provider.getProfessions().stream().map(ProfessionDefinition::code).sorted()
+                        .collect(Collectors.toList()), args[1]);
+            }
+            return args.length == 3 ? startingWith(List.of("true", "false"), args[2]) : new ArrayList<>();
+        }
         return args.length == 2 && args[0].equalsIgnoreCase("wear")
             ? startingWith(wearableProfessions(sender), args[1]) : new ArrayList<>();
     }

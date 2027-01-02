@@ -258,6 +258,33 @@ public abstract class AbstractSqlDB implements IMCIdentityProfessionsDB {
 
     /** {@inheritDoc} */
     @Override
+    public CompletableFuture<Boolean> isDropOnDeath(String professionCode) {
+        return read(conn -> {
+            String sql = "SELECT drop_on_death FROM identity_professions WHERE system_code = ?";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, professionCode);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() && rs.getBoolean(1);
+                }
+            }
+        });
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Boolean> setDropOnDeath(String professionCode, boolean dropOnDeath) {
+        return read(conn -> {
+            String sql = "UPDATE identity_professions SET drop_on_death = ? WHERE system_code = ?";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setBoolean(1, dropOnDeath);
+                ps.setString(2, professionCode);
+                return ps.executeUpdate() > 0;
+            }
+        });
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
         return read(conn -> SqlWears.record(conn, playerUuid, professionCode, cause, System.currentTimeMillis()));
     }

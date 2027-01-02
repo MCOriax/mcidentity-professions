@@ -16,6 +16,7 @@ updated: 2026-12-29
 | `POST /v1/professions`, `GET /v1/professions` | `{systemCode, displayName}` |
 | `GET` / `PUT /v1/players/:uuid/profession` | `{professionCode}`; `404` when none |
 | `GET` / `PUT /v1/players/:uuid/professions/:code/progress` | `{level, exp}`; `PUT` takes an optional `expected{level, exp}` and answers `409 progress_changed` |
+| `GET` / `PUT /v1/professions/:code/drop-on-death` | `{dropOnDeath}`; `404` when no such profession |
 | `POST /v1/profession-wears` | `{playerUuid, professionCode?, cause}` answers `{changed}` |
 | `POST /v1/profession-wears/time` | `{playerUuid, seconds}` |
 | `GET /v1/profession-wears/totals?player=` | `[{professionCode, wearers, times, playedSeconds}]` |

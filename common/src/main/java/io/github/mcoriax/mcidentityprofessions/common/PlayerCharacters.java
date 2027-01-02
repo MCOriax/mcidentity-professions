@@ -59,6 +59,14 @@ final class PlayerCharacters {
 
 
 
+    CompletableFuture<Boolean> isDropOnDeath(String professionCode) {
+        return database.isDropOnDeath(ProfessionDefinition.normalize(professionCode));
+    }
+
+    CompletableFuture<Boolean> setDropOnDeath(String professionCode, boolean dropOnDeath) {
+        return database.setDropOnDeath(ProfessionDefinition.normalize(professionCode), dropOnDeath);
+    }
+
     CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
         String code = professionCode == null || BaseProfession.isBaseProfession(professionCode)
             ? null : ProfessionDefinition.normalize(professionCode);

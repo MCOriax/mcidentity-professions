@@ -99,6 +99,21 @@ public interface IMCIdentityProfessionsDB {
     CompletableFuture<Void> setActiveProfession(UUID playerUuid, String professionCode);
 
     /**
+     * Whether a player who dies loses this profession. False until an operator sets it.
+     * @param professionCode The profession.
+     * @return A future with the stored value; false for an unknown profession.
+     */
+    CompletableFuture<Boolean> isDropOnDeath(String professionCode);
+
+    /**
+     * Sets whether a player who dies loses this profession.
+     * @param professionCode The profession.
+     * @param dropOnDeath The new value.
+     * @return A future with false when no such profession is stored.
+     */
+    CompletableFuture<Boolean> setDropOnDeath(String professionCode, boolean dropOnDeath);
+
+    /**
      * Records what a player wears now: the open wear of another profession is ended and one of this
      * profession is started. Nothing changes when it is already the open one.
      * @param playerUuid The player's UUID.

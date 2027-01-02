@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentityprofessions.bukkit.listeners.utils;
 
+import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionWearing;
 import io.github.mcoriax.mcidentityprofessions.bukkit.MCIdentityProfessionsLifecycle;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -26,6 +27,7 @@ public final class OnPlayerDeath {
      */
     public static void execute(MCIdentityProfessionsLifecycle lifecycle, PlayerDeathEvent event) {
         Player player = event.getEntity();
+        ProfessionWearing.dropOnDeath(lifecycle, player);
         restartEffects(lifecycle, player);
     }
 

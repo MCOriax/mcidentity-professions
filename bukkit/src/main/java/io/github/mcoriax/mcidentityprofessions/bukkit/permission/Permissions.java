@@ -54,6 +54,8 @@ public final class Permissions {
 
     public static final String WEARERS = ROOT + ".command.wearers";
 
+    public static final String DROP_ON_DEATH = ROOT + ".command.dropondeath";
+
     public static final String VERSION = ROOT + ".command.version";
 
     // The wear nodes keep the names they had while professions were part of MCIdentity.
@@ -77,6 +79,7 @@ public final class Permissions {
         nodes.put("set", SET);
         nodes.put("usage", USAGE);
         nodes.put("wearers", WEARERS);
+        nodes.put("dropondeath", DROP_ON_DEATH);
         return Collections.unmodifiableMap(nodes);
     }
 

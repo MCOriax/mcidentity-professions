@@ -194,6 +194,24 @@ public class MongoDB implements IMCIdentityProfessionsDB {
 
     /** {@inheritDoc} */
     @Override
+    public CompletableFuture<Boolean> isDropOnDeath(String professionCode) {
+        return worker.read(false, () -> {
+            Document found = database.getCollection(COLLECTION_PROFESSIONS)
+                .find(Filters.eq(FIELD_SYSTEM_CODE, professionCode)).first();
+            return found != null && found.getBoolean("drop_on_death", false);
+        });
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Boolean> setDropOnDeath(String professionCode, boolean dropOnDeath) {
+        return worker.read(false, () -> database.getCollection(COLLECTION_PROFESSIONS).updateOne(
+            Filters.eq(FIELD_SYSTEM_CODE, professionCode),
+            new Document("$set", new Document("drop_on_death", dropOnDeath))).getMatchedCount() > 0);
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
         return worker.read(false, () -> wears().record(playerUuid, professionCode, cause, System.currentTimeMillis()));
     }

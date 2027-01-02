@@ -153,6 +153,25 @@ public class ProfessionCentralServer implements IMCIdentityProfessionsDB {
 
     /** {@inheritDoc} */
     @Override
+    public CompletableFuture<Boolean> isDropOnDeath(String professionCode) {
+        return http.readOrThrow(dropPath(professionCode), false,
+            json -> json.getAsJsonObject().get("dropOnDeath").getAsBoolean());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Boolean> setDropOnDeath(String professionCode, boolean dropOnDeath) {
+        JsonObject body = new JsonObject();
+        body.addProperty("dropOnDeath", dropOnDeath);
+        return change("PUT", dropPath(professionCode), body).thenApply(Optional::isPresent);
+    }
+
+    private static String dropPath(String professionCode) {
+        return "/v1/professions/" + URLEncoder.encode(professionCode, StandardCharsets.UTF_8) + "/drop-on-death";
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public CompletableFuture<Boolean> recordWear(UUID playerUuid, String professionCode, WearCause cause) {
         JsonObject body = new JsonObject();
         body.addProperty("playerUuid", playerUuid.toString());

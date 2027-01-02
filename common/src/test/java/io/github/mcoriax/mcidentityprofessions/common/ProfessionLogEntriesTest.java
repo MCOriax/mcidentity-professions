@@ -39,6 +39,18 @@ class ProfessionLogEntriesTest {
     }
 
     @Test
+    void dropOnDeathIsWrittenOnlyWhenStored() {
+        answer = true;
+        storage.setDropOnDeath("miner", true);
+        storage.isDropOnDeath("miner");
+        answer = false;
+        storage.setDropOnDeath("nobody", true);
+
+        assertEquals(List.of("profession.drop_on_death_changed {profession=miner, drop_on_death=true, result=done}"),
+            written);
+    }
+
+    @Test
     void expIsWrittenOnceAMinuteAndNothingOfItIsLost() {
         gain(1, 0, 1, 10);
         now = 30_000;
@@ -76,7 +88,7 @@ class ProfessionLogEntriesTest {
     }
 
     private void write(LogEntry entry) {
-        assertEquals(PLAYER, entry.playerId());
+        assertEquals(entry.type().startsWith("profession.drop") ? null : PLAYER, entry.playerId());
         written.add(entry.type() + " " + entry.attributes());
     }
 }

@@ -113,6 +113,39 @@ public final class ProfessionWearing {
     }
 
     /**
+     * Takes the worn profession off a player who died, when it drops on death. The level and EXP stay.
+     * A player who left before the answer came still loses it.
+     * @param lifecycle The services of the running plugin.
+     * @param player The player who died.
+     */
+    public static void dropOnDeath(MCIdentityProfessionsLifecycle lifecycle, Player player) {
+        MCIdentityProfessionsProvider provider = lifecycle.provider();
+        UUID playerUuid = player.getUniqueId();
+        String worn = provider.getActiveProfession(playerUuid).orElse(null);
+        if (worn == null || BaseProfession.isBaseProfession(worn)) {
+            return;
+        }
+        provider.isDropOnDeath(worn).thenAccept(drops -> {
+            if (!drops) {
+                return;
+            }
+            lifecycle.scheduler().runForEntity(player, () -> {
+                MCProfessionUnequipEvent event = new MCProfessionUnequipEvent(player, worn);
+                Bukkit.getPluginManager().callEvent(event);
+                if (!event.isCancelled()) {
+                    apply(lifecycle, player, BaseProfession.CODE, WearCause.DEATH,
+                        ChatColor.YELLOW + "You lost your profession when you died.", false);
+                }
+            }, () -> provider.clearActiveProfession(playerUuid)
+                .thenCompose(done -> provider.recordWear(playerUuid, null, WearCause.DEATH)));
+        }).exceptionally(ex -> {
+            lifecycle.plugin().getLogger().warning("Failed to drop the profession of " + player.getName()
+                + " on death: " + ex.getMessage());
+            return null;
+        });
+    }
+
+    /**
      * Sets the profession an online player wears, for an operator or a reward. It skips the wearing permission and
      * the swap cooldown, which limit what a player chooses for themselves. Call it from any thread.
      * @param lifecycle The services of the running plugin.

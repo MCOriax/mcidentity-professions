@@ -6,6 +6,7 @@ import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.OpenProfess
 import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.RenderProfessionInfo;
 import io.github.mcoriax.mcidentityprofessions.bukkit.commands.utils.SendHelp;
 import io.github.mcoriax.mcidentityprofessions.bukkit.permission.Permissions;
+import io.github.mcoriax.mcidentityprofessions.bukkit.profession.DropOnDeathSetting;
 import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionUsageReport;
 import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionWearing;
 import org.bukkit.ChatColor;
@@ -54,6 +55,11 @@ public class ProfessionCommand implements CommandExecutor {
 
         if (args.length > 0 && (args[0].equalsIgnoreCase("usage") || args[0].equalsIgnoreCase("wearers"))) {
             handleHistory(sender, args);
+            return true;
+        }
+
+        if (args.length > 0 && args[0].equalsIgnoreCase("dropondeath")) {
+            handleDropOnDeath(sender, args);
             return true;
         }
 
@@ -152,6 +158,19 @@ public class ProfessionCommand implements CommandExecutor {
         (usage ? ProfessionUsageReport.usage(lifecycle, args.length < 2 ? null : args[1])
                 : ProfessionUsageReport.wearers(lifecycle, args[1]))
             .exceptionally(ex -> "Error: The wear history could not be read.")
+            .thenAccept(answer -> reply(sender, answer));
+    }
+
+    private void handleDropOnDeath(CommandSender sender, String[] args) {
+        if (!permitted(sender, Permissions.DROP_ON_DEATH)) {
+            return;
+        }
+        if (args.length < 2) {
+            sender.sendMessage(ChatColor.RED + "Usage: /profession dropondeath <profession> [true|false]");
+            return;
+        }
+        DropOnDeathSetting.apply(lifecycle, args[1], args.length < 3 ? "" : args[2])
+            .exceptionally(ex -> "Error: The setting could not be read or stored.")
             .thenAccept(answer -> reply(sender, answer));
     }
 

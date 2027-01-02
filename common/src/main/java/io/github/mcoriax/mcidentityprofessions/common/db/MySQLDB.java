@@ -33,7 +33,7 @@ public class MySQLDB extends AbstractSqlDB {
     @Override
     protected String[] schemaStatements() {
         return new String[] {
-            "CREATE TABLE IF NOT EXISTS identity_professions (id INT PRIMARY KEY AUTO_INCREMENT, system_code VARCHAR(255) UNIQUE NOT NULL, display_name VARCHAR(255) NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS identity_professions (id INT PRIMARY KEY AUTO_INCREMENT, system_code VARCHAR(255) UNIQUE NOT NULL, display_name VARCHAR(255) NOT NULL, drop_on_death TINYINT NOT NULL DEFAULT 0)",
             "CREATE TABLE IF NOT EXISTS player_professions (player_uuid VARCHAR(36) PRIMARY KEY, active_profession VARCHAR(255) NOT NULL, equipped_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
             "CREATE TABLE IF NOT EXISTS player_profession_progress (player_uuid VARCHAR(36) NOT NULL, profession_code VARCHAR(255) NOT NULL, current_level INT DEFAULT 1, exp INT DEFAULT 0, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, profession_code))",
             "CREATE TABLE IF NOT EXISTS profession_wears (id INT PRIMARY KEY AUTO_INCREMENT, player_uuid VARCHAR(36) NOT NULL, profession_code VARCHAR(255) NOT NULL, worn_at BIGINT NOT NULL, worn_cause VARCHAR(16) NOT NULL, removed_at BIGINT, removed_cause VARCHAR(16), replaced_by VARCHAR(255), played_seconds BIGINT NOT NULL DEFAULT 0)"

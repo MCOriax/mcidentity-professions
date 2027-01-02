@@ -15,6 +15,7 @@ Depend on `io.github.mcoriax:mcidentity-professions-bukkit`; MCIdentity comes wi
 | `getProfessions`, `getProfession`, `hasProfession` | Reads them |
 | `getSession`, `getActiveProfession`, `loadActiveProfession` | What a player wears |
 | `setActiveProfession`, `clearActiveProfession` | Changes it |
+| `isDropOnDeath`, `setDropOnDeath` | Whether death takes a profession off |
 | `recordWear`, `addWornTime`, `getWearTotals`, `getWears` | Wear history and online play time |
 | `awardExp` | Gives EXP |
 | `getProgress`, `updateProgress` | Level and EXP |

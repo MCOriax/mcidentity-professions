@@ -2,6 +2,7 @@ package io.github.mcoriax.mcidentityprofessions.bukkit.bridge.mcagents;
 
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionSession;
 import io.github.mcoriax.mcidentityprofessions.bukkit.MCIdentityProfessionsLifecycle;
+import io.github.mcoriax.mcidentityprofessions.bukkit.profession.DropOnDeathSetting;
 import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionUsageReport;
 import io.github.mcoriax.mcidentityprofessions.bukkit.profession.ProfessionWearing;
 import io.github.mcoriax.mcidentityprofessions.api.model.ProfessionDefinition;
@@ -62,6 +63,12 @@ public final class BukkitProfessionToolPort implements ProfessionToolPort {
         }
         return professionCode.isBlank() ? ProfessionUsageReport.usage(lifecycle, playerName)
             : ProfessionUsageReport.wearers(lifecycle, professionCode);
+    }
+
+    @Override
+    public CompletableFuture<String> dropOnDeath(String professionCode, String value) {
+        return plugin.isEnabled() ? DropOnDeathSetting.apply(lifecycle, professionCode, value)
+            : CompletableFuture.completedFuture("Error: MCIdentityProfessions is not running.");
     }
 
     @Override
